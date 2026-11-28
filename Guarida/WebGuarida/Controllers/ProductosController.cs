@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -172,11 +171,23 @@ public class ProductosController : Controller
         if (producto != null)
         {
             producto.Estado = (int)Estado.Eliminado;
-            _context.Update(producto);
+            _context.Update(producto); //elimnado logico
+            //_context.Producto.Remove(producto);
         }
 
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
+    }
+
+    // GET: PRODUCTOS/DetallesEliminar/5
+    public async Task<IActionResult> DetallesEliminar(int? id)
+    {
+        if (id == null) return NotFound();
+        var producto = await _context.Producto
+            .Include(x => x.IdCategoriaNavigation)
+            .FirstOrDefaultAsync(m => m.Id == id);
+        if (producto == null) return NotFound();
+        return PartialView("_DetallesEliminar", producto);
     }
 
     private bool ProductoExists(int? id)

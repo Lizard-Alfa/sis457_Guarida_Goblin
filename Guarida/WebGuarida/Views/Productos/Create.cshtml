@@ -21,7 +21,7 @@
             </div>
 
             <div class="form-group">
-                <label class="control-label">Código</label>
+                <label class="control-label">Código <span class="text-danger">*</span></label>
                 <input asp-for="Codigo" class="form-control" style="text-transform: uppercase;" />
                 <span asp-validation-for="Codigo" class="text-danger"></span>
             </div>
@@ -33,7 +33,7 @@
             </div>
 
             <div class="form-group">
-                <label class="control-label">Nombre de Juego</label>
+                <label class="control-label">Nombre de Juego <span class="text-danger">*</span></label>
                 <input asp-for="Nombre" class="form-control" />
                 <span asp-validation-for="Nombre" class="text-danger"></span>
             </div>
@@ -51,25 +51,25 @@
             </div>
 
             <div class="form-group">
-                <label class="control-label">Precio en Usd</label>
+                <label class="control-label">Precio en Usd <span class="text-danger">*</span></label>
                 <input asp-for="PrecioCostoUsd" class="form-control" type="text" inputmode="decimal" step="any" id="precioUsd" />
                 <span asp-validation-for="PrecioCostoUsd" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label class="control-label">Precio en Bs</label>
+                <label class="control-label">Precio en Bs <span class="text-danger">*</span></label>
                 <input asp-for="PrecioVentaBob" class="form-control" type="text" inputmode="decimal" step="any" id="precioBob" />
                 <span asp-validation-for="PrecioVentaBob" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label class="control-label">Stock Actual</label>
+                <label class="control-label">Stock Actual <span class="text-danger">*</span></label>
                 <input asp-for="StockActual" class="form-control" />
                 <span asp-validation-for="StockActual" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label class="control-label">Stock Minimo</label>
+                <label class="control-label">Stock Minimo <span class="text-danger">*</span></label>
                 <input asp-for="StockMinimo" class="form-control" />
                 <span asp-validation-for="StockMinimo" class="text-danger"></span>
             </div>
@@ -84,3 +84,9 @@
 <div>
     <a asp-action="Index">Volver a la Lista</a>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

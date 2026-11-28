@@ -1,42 +1,106 @@
 ﻿@{
-    Layout = "_Layout";
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Guarida Goblin";
 }
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Dashboard - Guarida Goblin</h1>
+    <h1 class="h3 mb-0 text-gray-800">Sistema - Panel de Control</h1>
 </div>
 
+<!-- Fila 1: Estadísticas principales -->
 <div class="row">
+    <!-- Total Productos -->
     <div class="col-xl-3 col-md-6 mb-4">
         <div class="card border-left-primary shadow h-100 py-2">
             <div class="card-body">
-                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Productos Activos</div>
-                <div class="h5 mb-0 font-weight-bold text-gray-800">Cargando...</div>
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Productos Activos</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewData["TotalProductos"]</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-box fa-2x text-gray-300"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- Total Clientes -->
     <div class="col-xl-3 col-md-6 mb-4">
         <div class="card border-left-success shadow h-100 py-2">
             <div class="card-body">
-                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Ventas del Mes</div>
-                <div class="h5 mb-0 font-weight-bold text-gray-800">Cargando...</div>
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Clientes Registrados</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewData["TotalClientes"]</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- Stock Bajo -->
     <div class="col-xl-3 col-md-6 mb-4">
         <div class="card border-left-warning shadow h-100 py-2">
             <div class="card-body">
-                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Stock Bajo</div>
-                <div class="h5 mb-0 font-weight-bold text-gray-800">Cargando...</div>
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Stock Bajo</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewData["StockBajo"]</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- Ventas del Mes (Placeholder) -->
     <div class="col-xl-3 col-md-6 mb-4">
         <div class="card border-left-info shadow h-100 py-2">
             <div class="card-body">
-                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Clientes Registrados</div>
-                <div class="h5 mb-0 font-weight-bold text-gray-800">Cargando...</div>
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Ventas (Pendiente)</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewData["VentasMes"]</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-cash-register fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fila 2: Información adicional -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Resumen de Inventario</h6>
+            </div>
+            <div class="card-body">
+                <p>El sistema cuenta actualmente con <strong>@ViewData["TotalProductos"]</strong> productos activos.</p>
+                <p>Se requieren reposiciones para <strong>@ViewData["StockBajo"]</strong> productos que están por debajo del stock mínimo.</p>
+                <a asp-controller="Productos" asp-action="Index" class="btn btn-primary btn-sm">Ver Productos</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Gestión de Personal</h6>
+            </div>
+            <div class="card-body">
+                <p>Total de empleados registrados: <strong>@ViewData["TotalEmpleados"]</strong></p>
+                <p>Total de clientes en la base de datos: <strong>@ViewData["TotalClientes"]</strong></p>
+                <a asp-controller="Empleados" asp-action="Index" class="btn btn-primary btn-sm">Ver Empleados</a>
             </div>
         </div>
     </div>
