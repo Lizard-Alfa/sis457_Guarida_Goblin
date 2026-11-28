@@ -58,6 +58,7 @@ public class DescuentosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Descuento descuento)
     {
+<<<<<<< HEAD
         if (string.IsNullOrWhiteSpace(descuento.Nombre))
             ModelState.AddModelError("Nombre", "El nombre es obligatorio.");
 
@@ -101,6 +102,28 @@ public class DescuentosController : Controller
         _context.Add(descuento);
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
+=======
+
+        if (ValidarCampos(descuento))
+        {
+            try
+            {
+                descuento.UsuarioRegistro = User.Identity?.Name;
+                descuento.FechaRegistro = DateTime.Now;
+                descuento.Estado = (int)Estado.Activo;
+
+                _context.Add(descuento);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError(string.Empty, $"Error al guardar: {ex.Message}");
+            }
+        }
+
+        return View(descuento);
+>>>>>>> 83b360ff33a8a85b98ff5007bee48a0af54d2fc2
     }
 
     // GET: DESCUENTOS/Edit/5
@@ -125,7 +148,11 @@ public class DescuentosController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+<<<<<<< HEAD
     public async Task<IActionResult> Edit(int id, Descuento descuento)
+=======
+    public async Task<IActionResult> Edit(int? id, Descuento descuento)
+>>>>>>> 83b360ff33a8a85b98ff5007bee48a0af54d2fc2
     {
         if (id != descuento.Id) return NotFound();
 
@@ -145,7 +172,7 @@ public class DescuentosController : Controller
             ModelState.AddModelError("FechaFin", "La fecha fin no puede ser menor a la fecha inicio.");
         }
 
-        if (ModelState.IsValid)
+        if (ValidarCampos(descuento, descuento.Id))
         {
             var existeCruce = await _context.Descuento
                 .AnyAsync(d => d.Estado == (int)Estado.Activo
@@ -155,7 +182,13 @@ public class DescuentosController : Controller
                             && d.FechaFin >= descuento.FechaInicio);
             if (existeCruce)
             {
+<<<<<<< HEAD
                 ModelState.AddModelError("FechaInicio", "Las fechas se cruzan con otro descuento activo.");
+=======
+
+                _context.Update(descuento);
+                await _context.SaveChangesAsync();
+>>>>>>> 83b360ff33a8a85b98ff5007bee48a0af54d2fc2
             }
         }
 
@@ -183,6 +216,7 @@ public class DescuentosController : Controller
         }
         return RedirectToAction(nameof(Index));
     }
+   
 
     // GET: DESCUENTOS/Delete/5
     public async Task<IActionResult> Delete(int? id)
