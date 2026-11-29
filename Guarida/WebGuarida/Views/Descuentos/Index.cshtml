@@ -1,7 +1,112 @@
 @model IEnumerable<WebGuarida.Models.Descuento>
-
 @{
     ViewData["Title"] = "Descuentos";
+<<<<<<< HEAD
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Gestión de Descuentos</h1>
+    <a asp-action="Create" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Nuevo Descuento
+    </a>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Listado de Descuentos</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTableDescuentos" width="100%" cellspacing="0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Nombre de la Promoción</th>
+                        <th class="text-center">Porcentaje</th>
+                        <th>Fecha de Inicio</th>
+                        <th>Fecha Fin</th>
+                        <th>Descripción</th>
+                        <th class="text-center">Vigencia</th>
+                        <th style="width: 150px;" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        string vigencia = "Sin fechas";
+                        string badgeClass = "badge-secondary";
+
+                        if (item.FechaInicio.HasValue && item.FechaFin.HasValue)
+                        {
+                            if (hoy >= item.FechaInicio && hoy <= item.FechaFin)
+                            {
+                                vigencia = "Vigente";
+                                badgeClass = "badge-success";
+                            }
+                            else if (hoy < item.FechaInicio)
+                            {
+                                vigencia = "Programado";
+                                badgeClass = "badge-info";
+                            }
+                            else
+                            {
+                                vigencia = "Expirado";
+                                badgeClass = "badge-secondary";
+                            }
+                        }
+
+                        <tr>
+                            <td class="font-weight-bold">@item.Nombre</td>
+                            <td class="text-center">
+                                <span class="badge badge-warning text-dark">@item.Porcentaje.ToString("0.##")%</span>
+                            </td>
+                            <td>@(item.FechaInicio.HasValue ? item.FechaInicio.Value.ToString("d") : "-")</td>
+                            <td>@(item.FechaFin.HasValue ? item.FechaFin.Value.ToString("d") : "-")</td>
+                            <td>@(string.IsNullOrEmpty(item.Descripcion) ? "-" : item.Descripcion)</td>
+                            <td class="text-center">
+                                <span class="badge @badgeClass">@vigencia</span>
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm" title="Detalles">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link href="~/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#dataTableDescuentos').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
+                },
+                pageLength: 10,
+                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+                order: [[2, 'desc']],
+                columnDefs: [
+                    { orderable: false, targets: 6 }
+                ],
+                responsive: true
+            });
+        });
+    </script>
+}
+=======
 }
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
@@ -88,6 +193,7 @@
                             </td>
                         </tr>
                     }
+<<<<<<< HEAD
                 </tbody>
             </table>
         </div>
@@ -140,3 +246,21 @@
         });
     </script>
 }
+=======
+                </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+<style>
+    .badge {
+        color: #000 !important;
+    }
+</style>
+>>>>>>> 83b360ff33a8a85b98ff5007bee48a0af54d2fc2
+>>>>>>> 3826eb5151395dbb678d499351f3dca6eb8b7667
