@@ -58,51 +58,6 @@ public class DescuentosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Descuento descuento)
     {
-<<<<<<< HEAD
-        if (string.IsNullOrWhiteSpace(descuento.Nombre))
-            ModelState.AddModelError("Nombre", "El nombre es obligatorio.");
-
-        if (descuento.Porcentaje <= 0 || descuento.Porcentaje > 100)
-            ModelState.AddModelError("Porcentaje", "El porcentaje debe estar entre 0 y 100.");
-
-        // Validación: fechas obligatorias
-        if (!descuento.FechaInicio.HasValue)
-            ModelState.AddModelError("FechaInicio", "La fecha de inicio es obligatoria.");
-        if (!descuento.FechaFin.HasValue)
-            ModelState.AddModelError("FechaFin", "La fecha fin es obligatoria.");
-
-        // Validación: fecha fin no menor a fecha inicio (solo si ambas tienen valor)
-        if (descuento.FechaInicio.HasValue && descuento.FechaFin.HasValue
-            && descuento.FechaFin < descuento.FechaInicio)
-        {
-            ModelState.AddModelError("FechaFin", "La fecha fin no puede ser menor a la fecha inicio.");
-        }
-
-        if (ModelState.IsValid)
-        {
-            var existeCruce = await _context.Descuento
-                .AnyAsync(d => d.Estado == (int)Estado.Activo
-                            && d.FechaInicio.HasValue && d.FechaFin.HasValue
-                            && d.FechaInicio <= descuento.FechaFin
-                            && d.FechaFin >= descuento.FechaInicio);
-            if (existeCruce)
-            {
-                ModelState.AddModelError("FechaInicio", "Las fechas se cruzan con otro descuento activo.");
-            }
-        }
-
-        if (!ModelState.IsValid) return View(descuento);
-
-        descuento.Nombre = descuento.Nombre.Trim();
-        descuento.Descripcion = string.IsNullOrWhiteSpace(descuento.Descripcion) ? null : descuento.Descripcion.Trim();
-        descuento.UsuarioRegistro = User.Identity?.Name ?? "Sistema";
-        descuento.FechaRegistro = DateTime.Now;
-        descuento.Estado = (int)Estado.Activo;
-
-        _context.Add(descuento);
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-=======
 
         if (ValidarCampos(descuento))
         {
@@ -123,23 +78,15 @@ public class DescuentosController : Controller
         }
 
         return View(descuento);
->>>>>>> 83b360ff33a8a85b98ff5007bee48a0af54d2fc2
     }
 
     // GET: DESCUENTOS/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
         await ActualizarEstadosVencidosAsync();
-        if (id == null)
-        {
-            return NotFound();
-        }
-
+        if (id == null) return NotFound();
         var descuento = await _context.Descuento.FindAsync(id);
-        if (descuento == null)
-        {
-            return NotFound();
-        }
+        if (descuento == null) return NotFound();
         return View(descuento);
     }
 
@@ -148,73 +95,46 @@ public class DescuentosController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-<<<<<<< HEAD
-    public async Task<IActionResult> Edit(int id, Descuento descuento)
-=======
     public async Task<IActionResult> Edit(int? id, Descuento descuento)
->>>>>>> 83b360ff33a8a85b98ff5007bee48a0af54d2fc2
     {
-        if (id != descuento.Id) return NotFound();
-
-        if (string.IsNullOrWhiteSpace(descuento.Nombre))
-            ModelState.AddModelError("Nombre", "El nombre es obligatorio.");
-        if (descuento.Porcentaje <= 0 || descuento.Porcentaje > 100)
-            ModelState.AddModelError("Porcentaje", "El porcentaje debe estar entre 0 y 100.");
-
-        if (!descuento.FechaInicio.HasValue)
-            ModelState.AddModelError("FechaInicio", "La fecha de inicio es obligatoria.");
-        if (!descuento.FechaFin.HasValue)
-            ModelState.AddModelError("FechaFin", "La fecha fin es obligatoria.");
-
-        if (descuento.FechaInicio.HasValue && descuento.FechaFin.HasValue
-            && descuento.FechaFin < descuento.FechaInicio)
+        if (id != descuento.Id)
         {
-            ModelState.AddModelError("FechaFin", "La fecha fin no puede ser menor a la fecha inicio.");
+            return NotFound();
         }
 
         if (ValidarCampos(descuento, descuento.Id))
         {
-            var existeCruce = await _context.Descuento
-                .AnyAsync(d => d.Estado == (int)Estado.Activo
-                            && d.Id != id
-                            && d.FechaInicio.HasValue && d.FechaFin.HasValue
-                            && d.FechaInicio <= descuento.FechaFin
-                            && d.FechaFin >= descuento.FechaInicio);
-            if (existeCruce)
+            try
             {
-<<<<<<< HEAD
-                ModelState.AddModelError("FechaInicio", "Las fechas se cruzan con otro descuento activo.");
-=======
+                // 1. Buscamos el descuento original en la BD para no perder Estado, FechaRegistro, etc.
+                var descuentoDb = await _context.Descuento.FindAsync(id);
+                if (descuentoDb == null) return NotFound();
 
-                _context.Update(descuento);
+                // 2. Actualizamos solo los campos editables
+                descuentoDb.Nombre = descuento.Nombre;
+                descuentoDb.Porcentaje = descuento.Porcentaje;
+                descuentoDb.FechaInicio = descuento.FechaInicio;
+                descuentoDb.FechaFin = descuento.FechaFin;
+                descuentoDb.Descripcion = descuento.Descripcion;
+
+                // 3. Guardamos los cambios
+                _context.Update(descuentoDb);
                 await _context.SaveChangesAsync();
->>>>>>> 83b360ff33a8a85b98ff5007bee48a0af54d2fc2
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!DescuentoExists(descuento.Id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+            return RedirectToAction(nameof(Index));
         }
-
-        if (!ModelState.IsValid) return View(descuento);
-
-        try
-        {
-            var descExistente = await _context.Descuento.FindAsync(id);
-            if (descExistente == null) return NotFound();
-
-            descExistente.Nombre = descuento.Nombre.Trim();
-            descExistente.Porcentaje = descuento.Porcentaje;
-            descExistente.FechaInicio = descuento.FechaInicio;
-            descExistente.FechaFin = descuento.FechaFin;
-            descExistente.Descripcion = string.IsNullOrWhiteSpace(descuento.Descripcion) ? null : descuento.Descripcion.Trim();
-            descExistente.UsuarioRegistro = User.Identity?.Name ?? "Sistema";
-
-            _context.Update(descExistente);
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!DescuentoExists(descuento.Id)) return NotFound();
-            else throw;
-        }
-        return RedirectToAction(nameof(Index));
+        return View(descuento);
     }
 
 
@@ -253,6 +173,15 @@ public class DescuentosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    public async Task<IActionResult> DetallesEliminar(int? id)
+    {
+        if (id == null) return NotFound();
+        var descuento = await _context.Descuento.FirstOrDefaultAsync(m => m.Id == id);
+        if (descuento == null) return NotFound();
+        return PartialView("_DetallesEliminar", descuento);
+
+    }
+
     private bool DescuentoExists(int? id)
     {
         return _context.Descuento.Any(e => e.Id == id);
@@ -274,15 +203,15 @@ public class DescuentosController : Controller
             await _context.SaveChangesAsync();
         }
     }
-    private void ResetearErrores()
+    /*private void ResetearErrores()
     {
         ModelState.Clear();
-    }
+    }*/
 
     private bool ValidarCampos(Descuento descuento, int? idActual = null)
     {
         bool esValido = true;
-        ResetearErrores();
+       // ResetearErrores();
 
         if (string.IsNullOrWhiteSpace(descuento.Nombre))
         {

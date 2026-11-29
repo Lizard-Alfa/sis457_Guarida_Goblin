@@ -69,10 +69,12 @@
                                 @if ((Estado)item.Estado == Estado.Activo)
                                 {
                                     <button type="button"
-                                            class="btn btn-danger btn-sm btn-delete-modal"
-                                            title="Anular"
-                                            data-id="@item.Id"
-                                            data-nombre="@(item.Transaccion ?? item.Id)">
+                                            class="btn btn-danger btn-sm btn-eliminar"
+                                            title="Eliminar"
+                                            data-url="@Url.Action("Delete", "Ventas", new { id = item.Id })"
+                                            data-detalles-url="@Url.Action("DetallesEliminar", "Ventas", new { id = item.Id })"
+                                            data-titulo="Eliminar Venta"
+                                            data-mensaje="¿Está seguro que desea eliminar la siguente venta?">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 }
@@ -121,20 +123,6 @@
                     '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
                 responsive: true
             });
-        });
-
-        $(document).on('click', '.btn-delete-modal', function () {
-            var id = $(this).data('id');
-            var nombre = $(this).data('nombre');
-            var url = '@Url.Action("Delete", "Ventas")/' + id;
-
-            $('#inputEliminarId').val(id);
-            mostrarModalEliminar(
-                url,
-                'Confirmar Anulación',
-                '¿Está seguro que desea anular la venta?',
-                '<strong>Transacción:</strong> ' + nombre
-            );
         });
     </script>
 }
