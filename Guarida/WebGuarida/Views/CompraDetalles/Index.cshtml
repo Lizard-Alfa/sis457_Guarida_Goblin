@@ -1,0 +1,53 @@
+@model WebGuarida.Models.Compra
+
+@{
+    ViewData["Title"] = "Detalle de compra";
+}
+
+<h2>Compra N° @Model.Id</h2>
+
+<h4>Datos de la compra</h4>
+<ul>
+    <li><strong>Fecha:</strong> @Model.Fecha.ToString("dd/MM/yyyy")</li>
+    <li><strong>Proveedor:</strong> @Model.IdProveedorNavigation.RazonSocial</li>
+    <li><strong>Estado de envío:</strong> @Model.EstadoEnvio</li>
+    <li><strong>N° de tracking:</strong> @(string.IsNullOrWhiteSpace(Model.TrackingNumber) ? "-" : Model.TrackingNumber)</li>
+    <li><strong>Llegada estimada:</strong> @(Model.FechaEstimada.HasValue ? Model.FechaEstimada.Value.ToString("dd/MM/yyyy") : "-")</li>
+    <li><strong>Registrado por:</strong> @Model.UsuarioRegistro</li>
+    <li><strong>Situación:</strong> @(Model.Estado == (int)Estado.Activo ? "Activa" : "Anulada")</li>
+    <li><strong>Observaciones:</strong> @(string.IsNullOrWhiteSpace(Model.Observaciones) ? "-" : Model.Observaciones)</li>
+</ul>
+
+<h4>Productos</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th class="text-right">Precio unit. (USD)</th>
+            <th class="text-center">Cantidad</th>
+            <th class="text-right">Subtotal (USD)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model.CompraDetalle.OrderBy(x => x.Id))
+        {
+            <tr>
+                <td>@d.IdProductoNavigation.Codigo</td>
+                <td>@d.IdProductoNavigation.Nombre</td>
+                <td class="text-right">@d.PrecioUnitario.ToString("N2")</td>
+                <td class="text-center">@d.Cantidad</td>
+                <td class="text-right">@d.Subtotal.ToString("N2")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4>Totales</h4>
+<ul>
+    <li><strong>Subtotal:</strong> USD @Model.Subtotal.ToString("N2")</li>
+    <li><strong>Total:</strong> USD @Model.Total.ToString("N2")</li>
+</ul>
+
+<a asp-controller="Compras" asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+<a asp-controller="Compras" asp-action="Create" class="btn btn-secondary">Nueva compra</a>

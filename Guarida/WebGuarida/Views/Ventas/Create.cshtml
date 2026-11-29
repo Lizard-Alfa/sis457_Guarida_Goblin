@@ -398,50 +398,50 @@
 
                 if (state.items.length === 0) {
                     tb.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="text-center text-muted py-3">
-                            Agrega productos desde la lista
-                        </td>
-                    </tr>`;
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">
+                                    Agrega productos desde la lista
+                                </td>
+                            </tr>`;
                 } else {
                     tb.innerHTML = state.items.map((i, idx) => `
-                    <tr>
-                        <td>
-                            <div class="font-weight-bold">${esc(i.nombre)}</div>
-                            <small class="text-muted">${esc(i.codigo)}</small>
-                        </td>
+                            <tr>
+                                <td>
+                                    <div class="font-weight-bold">${esc(i.nombre)}</div>
+                                    <small class="text-muted">${esc(i.codigo)}</small>
+                                </td>
 
-                        <td class="text-right">${money(i.precio)}</td>
+                                <td class="text-right">${money(i.precio)}</td>
 
-                        <td class="text-center text-nowrap">
-                            <button type="button" class="btn btn-sm btn-outline-danger"
-                                    data-act="menos" data-idx="${idx}">−</button>
+                                <td class="text-center text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                            data-act="menos" data-idx="${idx}">−</button>
 
-                            <input type="number"
-                                   class="pv-qty form-control form-control-sm d-inline-block text-center"
-                                   style="width: 60px;"
-                                   min="1"
-                                   max="${i.stock}"
-                                   value="${i.cantidad}"
-                                   data-idx="${idx}"
-                                   data-act="set-cantidad" />
+                                    <input type="number"
+                                           class="pv-qty form-control form-control-sm d-inline-block text-center"
+                                           style="width: 60px;"
+                                           min="1"
+                                           max="${i.stock}"
+                                           value="${i.cantidad}"
+                                           data-idx="${idx}"
+                                           data-act="set-cantidad" />
 
-                            <button type="button" class="btn btn-sm btn-outline-success"
-                                    data-act="mas" data-idx="${idx}">+</button>
-                        </td>
+                                    <button type="button" class="btn btn-sm btn-outline-success"
+                                            data-act="mas" data-idx="${idx}">+</button>
+                                </td>
 
-                        <td class="text-right">
-                            ${money(i.precio * i.cantidad)}
-                        </td>
+                                <td class="text-right">
+                                    ${money(i.precio * i.cantidad)}
+                                </td>
 
-                        <td>
-                            <button type="button" class="btn btn-sm btn-outline-secondary"
-                                    data-act="del" data-idx="${idx}" title="Eliminar">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `).join('');
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                            data-act="del" data-idx="${idx}" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('');
                 }
 
                 renderTotales();
@@ -483,9 +483,9 @@
 
                 if (!lista.length) {
                     cont.innerHTML = `
-                                <div class="col-12 text-center text-muted py-4">
-                                    No se encontraron productos
-                                </div>`;
+                                        <div class="col-12 text-center text-muted py-4">
+                                            No se encontraron productos
+                                        </div>`;
                     return;
                 }
 
@@ -493,52 +493,52 @@
                     const agotado = p.stock <= 0;
 
                     return `
-                                <div class="col-md-4 col-6 mb-3">
-                                    <div class="card h-100 pv-card">
+                                        <div class="col-md-4 col-6 mb-3">
+                                            <div class="card h-100 pv-card">
 
-                                        <img src="${esc(imgSrc(p.imagenUrl))}"
-                                             class="card-img-top"
-                                             alt="Producto"
-                                             loading="lazy"
-                                             onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+                                                <img src="${esc(imgSrc(p.imagenUrl))}"
+                                                     class="card-img-top"
+                                                     alt="Producto"
+                                                     loading="lazy"
+                                                     onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
 
-                                        <div class="card-body p-2 d-flex flex-column">
+                                                <div class="card-body p-2 d-flex flex-column">
 
-                                            <div class="font-weight-bold small">
-                                                ${esc(p.nombre)}
+                                                    <div class="font-weight-bold small">
+                                                        ${esc(p.nombre)}
+                                                    </div>
+
+                                                    <small class="text-muted">
+                                                        ${esc(p.codigo)} · ${esc(p.categoria)}
+                                                    </small>
+
+                                                    <div class="mt-auto pt-2">
+
+                                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                                            <strong>Bs ${money(p.precio)}</strong>
+
+                                                            <span class="badge ${agotado ? 'badge-danger' : 'badge-secondary'}">
+                                                                Stock: ${p.stock}
+                                                            </span>
+                                                        </div>
+
+                                                        <button type="button"
+                                                                class="btn btn-sm btn-primary btn-block"
+                                                                data-add='${esc(JSON.stringify({
+                        id: p.id,
+                        codigo: p.codigo,
+                        nombre: p.nombre,
+                        precio: p.precio,
+                        stock: p.stock
+                    }))}'
+                                                                ${agotado ? 'disabled' : ''}>
+                                                            Agregar
+                                                        </button>
+
+                                                    </div>
+                                               </div>
                                             </div>
-
-                                            <small class="text-muted">
-                                                ${esc(p.codigo)} · ${esc(p.categoria)}
-                                            </small>
-
-                                            <div class="mt-auto pt-2">
-
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <strong>Bs ${money(p.precio)}</strong>
-
-                                                    <span class="badge ${agotado ? 'badge-danger' : 'badge-secondary'}">
-                                                        Stock: ${p.stock}
-                                                    </span>
-                                                </div>
-
-                                                <button type="button"
-                                                        class="btn btn-sm btn-primary btn-block"
-                                                        data-add='${esc(JSON.stringify({
-                                                         id: p.id,
-                                                        codigo: p.codigo,
-                                                        nombre: p.nombre,
-                                                        precio: p.precio,
-                                                        stock: p.stock
-                                                        }))}'
-                                                        ${agotado ? 'disabled' : ''}>
-                                                    Agregar
-                                                </button>
-
-                                            </div>
-                                       </div>
-                                    </div>
-                                </div>`;
+                                        </div>`;
                 }).join('');
             }
 
@@ -550,9 +550,9 @@
                 const cont = $('productos');
 
                 cont.innerHTML = `
-                            <div class="col-12 text-center text-muted py-4">
-                                Cargando productos...
-                            </div>`;
+                                    <div class="col-12 text-center text-muted py-4">
+                                        Cargando productos...
+                                    </div>`;
 
                 try {
                     const r = await fetch(
@@ -571,9 +571,9 @@
                 } catch {
                     if (mi === reqProductos) {
                         cont.innerHTML = `
-                                    <div class="col-12 text-center text-danger py-3">
-                                        No se pudieron cargar los productos.
-                                    </div>`;
+                                            <div class="col-12 text-center text-danger py-3">
+                                                No se pudieron cargar los productos.
+                                            </div>`;
                     }
                 }
             }
@@ -633,46 +633,46 @@
             }
 
            
-                function agregar(p, cantidad = 1) {
-                    const existente = state.items.find(i => i.id === p.id);
+            function agregar(p, cantidad = 1) {
+                const existente = state.items.find(i => i.id === p.id);
 
                     
-                    cantidad = parseInt(cantidad, 10);
-                    if (isNaN(cantidad) || cantidad < 1) cantidad = 1;
+                cantidad = parseInt(cantidad, 10);
+                if (isNaN(cantidad) || cantidad < 1) cantidad = 1;
 
-                    if (existente) {
-                      
-                        const nuevaCantidad = existente.cantidad + cantidad;
+                if (existente) {
 
-                        if (nuevaCantidad > p.stock) {
-                            aviso(`Stock insuficiente. Disponible: ${p.stock}.`, 'warning');
-                            existente.cantidad = p.stock;
-                        } else {
-                            existente.cantidad = nuevaCantidad;
-                        }
+                    const nuevaCantidad = existente.cantidad + cantidad;
 
-                        existente.stock = p.stock;
-
+                    if (nuevaCantidad > p.stock) {
+                        aviso(`Stock insuficiente. Disponible: ${p.stock}.`, 'warning');
+                        existente.cantidad = p.stock;
                     } else {
-                
-                        const cantFinal = cantidad > p.stock ? p.stock : cantidad;
-
-                        if (cantidad > p.stock) {
-                            aviso(`Stock insuficiente. Se agregaron ${p.stock}.`, 'warning');
-                        }
-
-                        state.items.push({
-                            id: p.id,
-                            codigo: p.codigo,
-                            nombre: p.nombre,
-                            precio: Number(p.precio),
-                            stock: p.stock,
-                            cantidad: cantFinal
-                        });
+                        existente.cantidad = nuevaCantidad;
                     }
 
-                    guardarEstado();
-                    renderCarrito();
+                    existente.stock = p.stock;
+
+                } else {
+
+                    const cantFinal = cantidad > p.stock ? p.stock : cantidad;
+
+                    if (cantidad > p.stock) {
+                        aviso(`Stock insuficiente. Se agregaron ${p.stock}.`, 'warning');
+                    }
+
+                    state.items.push({
+                        id: p.id,
+                        codigo: p.codigo,
+                        nombre: p.nombre,
+                        precio: Number(p.precio),
+                        stock: p.stock,
+                        cantidad: cantFinal
+                    });
+                }
+
+                guardarEstado();
+                renderCarrito();
             }
 
             // Buscar cliente
@@ -712,10 +712,10 @@
                         renderCliente();
 
                         $('clienteInfo').innerHTML = `
-                                    <span class="text-danger">
-                                        No existe un cliente con ese CI/NIT.
-                                    </span>
-                                    Usa el botón Nuevo para registrarlo.`;
+                                            <span class="text-danger">
+                                                No existe un cliente con ese CI/NIT.
+                                            </span>
+                                            Usa el botón Nuevo para registrarlo.`;
                     }
 
                 } catch {
@@ -977,7 +977,7 @@
 
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    input.blur();   
+                    input.blur();
                 }
             });
             // Eventos de productos

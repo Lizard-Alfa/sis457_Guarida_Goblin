@@ -20,9 +20,9 @@ public class DescuentosController : Controller
     {
         await ActualizarEstadosVencidosAsync();
         return View(await _context.Descuento
-            .OrderBy(x => x.FechaRegistro)
-            .Where(x => x.Estado == (int)Estado.Activo || x.Estado == (int)Estado.Inactivo)
-            .ToListAsync());
+       .OrderBy(x => x.FechaRegistro)
+       .Where(x => x.Estado == (int)Estado.Activo || x.Estado == (int)Estado.Inactivo)
+       .ToListAsync());
 
     }
 
@@ -132,7 +132,7 @@ public class DescuentosController : Controller
         }
         return View(descuento);
     }
-   
+
 
     // GET: DESCUENTOS/Delete/5
     public async Task<IActionResult> Delete(int? id)
@@ -161,7 +161,8 @@ public class DescuentosController : Controller
         if (descuento != null)
         {
             descuento.Estado = (int)Estado.Eliminado;
-          
+            _context.Update(descuento);
+
         }
 
         await _context.SaveChangesAsync();

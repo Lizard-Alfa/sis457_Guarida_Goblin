@@ -29,10 +29,11 @@
 
             <hr class="sidebar-divider my-0" />
 
+            <!-- Inicio o Principal -->
             <li class="nav-item active">
                 <a class="nav-link" href="@Url.Action("Dashboard", "Home")">
                     <i class="fas fa-fw fa-tachometer-alt"></i>
-                    <span>Dashboard</span>
+                    <span>Principal</span>
                 </a>
             </li>
 
@@ -51,6 +52,13 @@
                 <a class="nav-link" href="@Url.Action("Create", "Ventas")">
                     <i class="fas fa-fw fa-cash-register"></i>
                     <span>Ventas</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="@Url.Action("Index", "Ventas")">
+                    <i class="fas fa-fw fa-history"></i>
+                    <span>Historial de Ventas</span>
                 </a>
             </li>
 
@@ -94,12 +102,6 @@
                     <a class="nav-link" href="@Url.Action("Index", "Compras")">
                         <i class="fas fa-fw fa-shopping-cart"></i>
                         <span>Compras</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="@Url.Action("Index", "Ventas")">
-                        <i class="fas fa-fw fa-history"></i>
-                        <span>Historial de Ventas</span>
                     </a>
                 </li>
             }

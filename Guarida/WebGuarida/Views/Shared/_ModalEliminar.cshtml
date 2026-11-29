@@ -1,0 +1,79 @@
+﻿<div class="modal fade" id="modalEliminar" tabindex="-1" role="dialog" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="modalEliminarLabel">
+                    <i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación
+                </h5>
+                <button class="close text-white" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMensaje">¿Está seguro que desea eliminar este registro?</p>
+                <div id="modalDetalles" class="alert alert-light">
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i> Cargando...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </button>
+                <form id="formEliminar" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.btn-eliminar').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var url = this.getAttribute('data-url');
+                var detallesUrl = this.getAttribute('data-detalles-url');
+                var titulo = this.getAttribute('data-titulo');
+                var mensaje = this.getAttribute('data-mensaje');
+
+                document.getElementById('modalEliminarLabel').innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + titulo;
+                document.getElementById('modalMensaje').textContent = mensaje;
+                document.getElementById('modalDetalles').innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Cargando...</div>';
+                document.getElementById('formEliminar').setAttribute('action', url);
+
+                // Cargar detalles vía AJAX
+                fetch(detallesUrl)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('modalDetalles').innerHTML = html;
+                    })
+                    .catch(error => {
+                        document.getElementById('modalDetalles').innerHTML = '<div class="text-danger">Error al cargar los detalles.</div>';
+                    });
+
+                // Mostrar modal
+                if (typeof $ !== 'undefined') {
+                    $('#modalEliminar').modal('show');
+                } else {
+                    document.getElementById('modalEliminar').classList.add('show');
+                    document.getElementById('modalEliminar').style.display = 'block';
+                    document.body.classList.add('modal-open');
+                }
+            });
+        });
+    });
+
+    document.addEventListener('click', function (e) {
+        if (e.target.hasAttribute('data-dismiss')) {
+            var modal = document.getElementById('modalEliminar');
+            modal.classList.remove('show');
+            modal.style.display = 'none';
+            document.body.classList.remove('modal-open');
+        }
+    });
+</script>

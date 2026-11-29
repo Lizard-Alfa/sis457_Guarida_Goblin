@@ -1,0 +1,13 @@
+﻿@model WebGuarida.Models.Producto
+<dl class="row mb-0">
+    <dt class="col-sm-4">Código:</dt>
+    <dd class="col-sm-8"><strong>@Model.Codigo</strong></dd>
+    <dt class="col-sm-4">Nombre:</dt>
+    <dd class="col-sm-8">@Model.Nombre</dd>
+    <dt class="col-sm-4">Categoría:</dt>
+    <dd class="col-sm-8">@Model.IdCategoriaNavigation?.Nombre</dd>
+    <dt class="col-sm-4">Precio:</dt>
+    <dd class="col-sm-8">Bs. @Model.PrecioVentaBob.ToString("N2")</dd>
+    <dt class="col-sm-4">Stock:</dt>
+    <dd class="col-sm-8">@Model.StockActual</dd>
+</dl>

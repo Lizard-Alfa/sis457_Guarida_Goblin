@@ -1,0 +1,11 @@
+﻿@model WebGuarida.Models.Cliente
+<dl class="row mb-0">
+    <dt class="col-sm-4">Cédula:</dt>
+    <dd class="col-sm-8"><strong>@Model.CedulaIdentidad</strong></dd>
+    <dt class="col-sm-4">Nombres:</dt>
+    <dd class="col-sm-8">@Model.Nombres</dd>
+    <dt class="col-sm-4">Apellidos:</dt>
+    <dd class="col-sm-8">@Model.Apellidos</dd>
+    <dt class="col-sm-4">Ciudad:</dt>
+    <dd class="col-sm-8">@(Model.Ciudad ?? "-")</dd>
+</dl>

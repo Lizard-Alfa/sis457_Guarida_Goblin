@@ -4,54 +4,139 @@
     ViewData["Title"] = "Descuentos";
 }
 
-<h1>Descuentos</h1>
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Gestión de Descuento</h1>
+    <a asp-action="Create" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Nuevo Descuento
+    </a>
+</div>
 
-<p>
-    <a asp-action="Create">Crear nuevo</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nombre de la promocion</th>
-            <th>Porcentage</th>
-            <th>Fecha de inicio</th>
-            <th>Fecha fin</th>
-            <th>Descripción</th>
-            <th>Usuario</th>
-            <th>Estado</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model) {
-        <tr>
-            <td>@Html.DisplayFor(model => item.Nombre) </td>
-            <td>@Html.DisplayFor(model => item.Porcentaje)</td>
-            <td>@Html.DisplayFor(model => item.FechaInicio)</td>
-            <td>@Html.DisplayFor(model => item.FechaFin)</td>
-            <td>@Html.DisplayFor(model => item.Descripcion)</td>
-            <td>@Html.DisplayFor(model => item.UsuarioRegistro)</td>
-                <td>
-                    @switch ((Estado)item.Estado)
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Listado de Descuento</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTableDescuentos" width="100%" cellspacing="0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Nombre de la promocion</th>
+                        <th>Porcentage</th>
+                        <th>Fecha de inicio</th>
+                        <th>Fecha fin</th>
+                        <th>Descripción</th>
+                        <th>Usuario</th>
+                        <th>Estado</th>
+                        <th style="width: 150px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
                     {
-                        case Estado.Activo:
-                            <span class="badge bg-success">Activo</span>
-                            break;
-                        case Estado.Inactivo:
-                            <span class="badge bg-secondary">Inactivo</span>
-                            break;
+                        <tr>
+                            <td>@item.Nombre</td>
+                            <td>@item.Porcentaje</td>
+                            <td>@item.FechaInicio</td>
+                            <td>@item.FechaFin</td>
+                            <td>@item.Descripcion</td>
+                            <td>@item.UsuarioRegistro</td>
+                            <td class="text-center">
+                                @if (item.Estado == (int)Estado.Activo)
+                                {
+                                    <span class="badge badge-primary">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Expirado</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (item.Estado == (int)Estado.Activo)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-danger btn-sm invisible" aria-hidden="true">
+                                        <i class="fas fa-trash"></i>
+                                    </span>
+                                }
+
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm" title="Detalles">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                @if (item.Estado == (int)Estado.Activo)
+                                {
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm btn-delete-modal"
+                                            title="Eliminar"
+                                            data-id="@item.Id"
+                                            data-nombre="@item.Nombre">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-danger btn-sm invisible" aria-hidden="true">
+                                        <i class="fas fa-trash"></i>
+                                    </span>
+                                }
+
+                            </td>
+                        </tr>
                     }
-                </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-            </td>
-        </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Eliminación -->
+@await Html.PartialAsync("_ModalEliminar")
+
+@section Scripts {
+    <!-- DataTables CSS (SB Admin 2) -->
+    <link href="~/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+
+    <!-- DataTables JS -->
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+
+    <!-- Textos en español (gracias al language.url) -->
+    <script>
+        $(document).ready(function () {
+            $('#dataTableDescuentos').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
+                },
+                pageLength: 10,
+                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+                order: [[0, 'asc']], // Ordenar por Nombre de la promoción ascendente
+                columnDefs: [
+                    { orderable: false, targets: 7 } // Columna Acciones (índice 7)
+                ],
+                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                    '<"row"<"col-sm-12"tr>>' +
+                    '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                responsive: true
+            });
+        });
+
+        $(document).on('click', '.btn-delete-modal', function () {
+            var id = $(this).data('id');
+            var nombre = $(this).data('nombre');
+            var url = '@Url.Action("Delete", "Descuentos")/' + id;
+
+            $('#inputEliminarId').val(id);
+            mostrarModalEliminar(
+                url,
+                'Confirmar Eliminación',
+                '¿Está seguro que desea eliminar este descuento?',
+                '<strong>Promoción:</strong> ' + nombre
+            );
+        });
+    </script>
 }
-    </tbody>
-</table>
-<style>
-    .badge {
-        color: #000 !important;
-    }
-</style>

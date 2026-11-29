@@ -1,0 +1,13 @@
+﻿@model WebGuarida.Models.Proveedor
+<dl class="row mb-0">
+    <dt class="col-sm-4">Razón Social:</dt>
+    <dd class="col-sm-8"><strong>@Model.RazonSocial</strong></dd>
+    <dt class="col-sm-4">NIT:</dt>
+    <dd class="col-sm-8">@Model.Nit</dd>
+    <dt class="col-sm-4">Tipo:</dt>
+    <dd class="col-sm-8">@Model.Tipo</dd>
+    <dt class="col-sm-4">Ciudad:</dt>
+    <dd class="col-sm-8">@(Model.Ciudad ?? "-")</dd>
+    <dt class="col-sm-4">País:</dt>
+    <dd class="col-sm-8">@(Model.Pais ?? "-")</dd>
+</dl>

@@ -1,52 +1,108 @@
 @model IEnumerable<WebGuarida.Models.Producto>
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Productos";
 }
 
-<h1>Index</h1>
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Gestión de Productos</h1>
+    <a asp-action="Create" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Nuevo Producto
+    </a>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Código</th>
-            <th>Portada</th>
-            <th>Nombre de Juego</th>
-            <th>Descripcion</th>
-            <th>Peso</th>
-            <th>Precio Usd</th>
-            <th>Precio Bs</th>
-            <th>Stock Actual</th>
-            <th>Stock Minimo</th>
-            <th>Usuario Registro</th>
-            <th>Descuento Detalle</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@Html.DisplayFor(model => item.Codigo)</td>
-                <td>@Html.DisplayFor(model => item.ImagenUrl)</td>
-                <td>@Html.DisplayFor(model => item.Nombre)</td>
-                <td>@Html.DisplayFor(model => item.Descripcion)</td>
-                <td>@Html.DisplayFor(model => item.PesoKg)</td>
-                <td>@Html.DisplayFor(model => item.PrecioCostoUsd)</td>
-                <td>@Html.DisplayFor(model => item.PrecioVentaBob)</td>
-                <td>@Html.DisplayFor(model => item.StockActual)</td>
-                <td>@Html.DisplayFor(model => item.StockMinimo)</td>
-                <td>@Html.DisplayFor(model => item.UsuarioRegistro)</td>
-                <td>@Html.DisplayFor(model => item.DescuentoDetalle)</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Listado de Productos</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTableProductos" width="100%" cellspacing="0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Código</th>
+                        <th>Portada</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio Bs</th>
+                        <th>Stock</th>
+                        <th style="width: 150px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Codigo</td>
+                            <td>@item.ImagenUrl</td>
+                            <td>@item.Nombre</td>
+                            <td>@item.IdCategoriaNavigation?.Nombre</td>
+                            <td class="text-right font-weight-bold">@item.PrecioVentaBob.ToString("N2")</td>
+                            <td class="text-center">
+                                @if (item.StockActual <= item.StockMinimo)
+                                {
+                                    <span class="badge badge-danger">@item.StockActual</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-success">@item.StockActual</span>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm" title="Detalles">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <!-- Botón Eliminar con modal -->
+                                <button type="button"
+                                        class="btn btn-danger btn-sm btn-eliminar"
+                                        title="Eliminar"
+                                        data-url="@Url.Action("Delete", "Productos", new { id = item.Id })"
+                                        data-detalles-url="@Url.Action("DetallesEliminar", "Productos", new { id = item.Id })"
+                                        data-titulo="Eliminar Producto"
+                                        data-mensaje="¿Está seguro que desea eliminar el siguiente producto?">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Eliminación -->
+@await Html.PartialAsync("_ModalEliminar")
+
+@section Scripts {
+    <!-- DataTables CSS (SB Admin 2) -->
+    <link href="~/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+
+    <!-- DataTables JS -->
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+
+    <!-- Textos en español (gracias al language.url) -->
+    <script>
+        $(document).ready(function() {
+            $('#dataTableProductos').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
+                },
+                pageLength: 10,
+                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+                order: [[1, 'asc']], 
+                columnDefs: [
+                    { orderable: false, targets: 6 }
+                ],
+                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                     '<"row"<"col-sm-12"tr>>' +
+                     '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                responsive: true
+            });
+        });
+    </script>
+}
