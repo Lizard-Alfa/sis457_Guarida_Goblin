@@ -142,7 +142,7 @@ CREATE TABLE Compra (
     fechaEstimada DATE NULL,
     observaciones VARCHAR(500) NULL,
     usuarioRegistro VARCHAR(50) NOT NULL DEFAULT SUSER_NAME(),
-    fechaRegistro DATETIME NOT NULL DEFAULT GETDATE(),
+    fechaRegistro DATETIME NOT NULL DEFAULT GETDATE(), 
     estado SMALLINT NOT NULL DEFAULT 1,
     CONSTRAINT fk_Compra_Proveedor FOREIGN KEY (idProveedor) REFERENCES Proveedor(id)
 );
@@ -577,3 +577,4 @@ SELECT 'Descuentos', COUNT(*) FROM Descuento UNION ALL
 SELECT 'Productos', COUNT(*) FROM Producto;
 GO
 SELECT * FROM Producto;
+SELECT * FROM Venta;
