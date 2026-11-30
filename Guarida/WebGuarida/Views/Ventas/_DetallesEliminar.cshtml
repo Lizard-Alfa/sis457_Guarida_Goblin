@@ -1,0 +1,9 @@
+﻿@model WebGuarida.Models.Venta
+<dl class="row mb-0">
+    <dt class="col-sm-4">Numero de trasacción:</dt>
+    <dd class="col-sm-8"><strong>@Model.Transaccion</strong></dd>
+    <dt class="col-sm-4">Vendedor:</dt>
+    <dd class="col-sm-8">@Model.IdUsuarioNavigation.Usuario1</dd>
+    <dt class="col-sm-4">Cliente:</dt>
+    <dd class="col-sm-8">@Model.IdClienteNavigation.Nombres</dd>
+</dl>

@@ -1,0 +1,132 @@
+﻿body {
+    margin: 0;
+    padding: 0;
+    background-color: #4e73df;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Nunito', sans-serif;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 900px;
+    padding: 20px;
+}
+
+.login-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    display: flex;
+    min-height: 500px;
+}
+
+.login-image {
+    flex: 1;
+    background-image: url('../img/login-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #d3d3d3;
+    min-width: 400px;
+}
+
+.login-form {
+    flex: 1;
+    padding: 60px 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-title {
+    font-size: 3rem;
+    font-weight: 300;
+    margin-bottom: 40px;
+    color: #333;
+    font-family: 'Georgia', serif;
+    text-align: center;
+}
+
+.text-gold {
+    color: #d4af37;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+    .form-group label {
+        display: block;
+        font-size: 1rem;
+        color: #333;
+        margin-bottom: 8px;
+        font-weight: 400;
+    }
+
+.login-input {
+    border: none;
+    border-bottom: 2px solid #ddd;
+    border-radius: 0;
+    padding: 10px 0;
+    font-size: 1rem;
+    background: transparent;
+    transition: border-color 0.3s;
+    width: 100%;
+}
+
+    .login-input:focus {
+        border-bottom-color: #4e73df;
+        outline: none;
+        box-shadow: none;
+    }
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-check-input {
+    margin: 0;
+}
+
+.btn-login {
+    background-color: #4e73df;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 12px 40px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    width: 100%;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+    .btn-login:hover {
+        background-color: #2e59d9;
+        color: white;
+    }
+
+@media (max-width: 768px) {
+    .login-card {
+        flex-direction: column;
+    }
+
+    .login-image {
+        min-height: 200px;
+        min-width: 100%;
+    }
+
+    .login-form {
+        padding: 40px 30px;
+    }
+
+    .login-title {
+        font-size: 2rem;
+    }
+}

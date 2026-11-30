@@ -4,61 +4,125 @@
     ViewData["Title"] = "Ventas";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="m-0">Ventas</h2>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>@TempData["Ok"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
+            <span aria-hidden="true">×</span>
+        </button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <i class="fas fa-exclamation-triangle mr-2"></i>@TempData["Error"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
+            <span aria-hidden="true">×</span>
+        </button>
+    </div>
+}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Listado de Ventas</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTableVentas" width="100%" cellspacing="0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Registrado por</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th style="width: 150px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                            <td>@item.IdClienteNavigation.Nombres</td>
+                            <td>@item.IdUsuarioNavigation.Usuario1</td>
+                            <td>@item.Total</td>
+                            <td class="text-center">
+                                @switch ((Estado)item.Estado)
+                                {
+                                    case Estado.Activo:
+                                        <span class="badge badge-primary">Activo</span>
+                                        break;
+                                    case Estado.Inactivo:
+                                        <span class="badge badge-secondary">Anulado</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-controller="VentaDetalles" asp-action="Index" asp-route-id="@item.Id"
+                                   class="btn btn-info btn-sm" title="Detalles">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <!-- Muestra boton eliminaso en estado actvo-->
+                                @if ((Estado)item.Estado == Estado.Activo)
+                                {
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm btn-eliminar"
+                                            title="Eliminar"
+                                            data-url="@Url.Action("Delete", "Ventas", new { id = item.Id })"
+                                            data-detalles-url="@Url.Action("DetallesEliminar", "Ventas", new { id = item.Id })"
+                                            data-titulo="Eliminar Venta"
+                                            data-mensaje="¿Está seguro que desea eliminar la siguente venta?">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-danger btn-sm invisible" aria-hidden="true">
+                                        <i class="fas fa-trash"></i>
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
-<div class="table-responsive">
-    <table class="table table-hover align-middle">
-        <thead class="table-light">
-            <tr>
-                <th>Fecha</th>
-                <th>Cliente</th>
-                <th>Registrado por</th>
-                <th>Total</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.FechaRegistro.ToString("dd/MM/yyyy")</td>
-                    <td>@Html.DisplayFor(model => item.IdClienteNavigation.Nombres)</td>
-                    <td>@Html.DisplayFor(model => item.IdUsuarioNavigation.Usuario1)</td>
-                    <td>@Html.DisplayFor(model => item.Total)</td>
-                    <td>
-                        @switch ((Estado)item.Estado)
-                        {
-                            case Estado.Activo:
-                                <span class="badge bg-success">Activo</span>
-                                break;
-                            case Estado.Inactivo:
-                                <span class="badge bg-danger">Anulado</span>
-                                break;
-                        }
-                    </td>
-                    <td class="text-end">
-                        <a asp-controller="VentaDetalles" asp-action="Index" asp-route-id="@item.Id"
-                           class="btn btn-sm btn-success">Detalle</a>
-                        <form asp-action="Anular" asp-route-id="@item.Id" method="post"
-                              onsubmit="return confirm('¿Estás seguro de que deseas anular esta venta #@item.Id?');"
-                              class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-danger">
-                                Anular
-                            </button>
-                        </form>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
-<style>
-    .badge {
-        color: #000 !important;
-    }
-    .btn{
-        color: #000 !important;
-    }
-</style>
+<!-- Modal de Eliminación -->
+@await Html.PartialAsync("_ModalEliminar")
+
+
+@section Scripts {
+    <!-- DataTables CSS (SB Admin 2) -->
+    <link href="~/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+
+    <!-- DataTables JS -->
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+
+    <!-- Textos en español (gracias al language.url) -->
+    <script>
+        $(document).ready(function () {
+            $('#dataTableVentas').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
+                },
+                pageLength: 10,
+                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+                order: [[0, 'desc']],
+                columnDefs: [
+                    { orderable: false, targets: 5 }
+                ],
+                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                    '<"row"<"col-sm-12"tr>>' +
+                    '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                responsive: true
+            });
+        });
+    </script>
+}

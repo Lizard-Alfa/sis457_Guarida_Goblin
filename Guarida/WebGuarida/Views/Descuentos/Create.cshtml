@@ -18,25 +18,27 @@
             </div>
 
             <div class="form-group">
-                <label  class="control-label">Porcentaje(%)</label>
+                <label class="control-label">Porcentaje(%)</label>
                 <input asp-for="Porcentaje" type="number" step="0.01" class="form-control" />
                 <span asp-validation-for="Porcentaje" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label  class="control-label">Fecha de inicio</label>
-                <input asp-for="FechaInicio" type="date" class="form-control" />
+                <label class="control-label">Fecha de inicio</label>
+                <input asp-for="FechaInicio" type="date" class="form-control"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="FechaInicio" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label  class="control-label">Fecha fin</label>
-                <input asp-for="FechaFin" type="date" class="form-control" />
+                <label class="control-label">Fecha fin</label>
+                <input asp-for="FechaFin" type="date" class="form-control"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="FechaFin" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label  class="control-label">Descripción</label>
+                <label class="control-label">Descripción</label>
                 <input asp-for="Descripcion" class="form-control" />
                 <span asp-validation-for="Descripcion" class="text-danger"></span>
             </div>
@@ -50,3 +52,15 @@
 <div>
     <a asp-action="Index">Volver a la lista</a>
 </div>
+<!-- bloquear fechas anteriores a la actual---->
+@section Scripts {
+    <script>
+        const inicio = document.getElementById('FechaInicio');
+        const fin = document.getElementById('FechaFin');
+
+        inicio.addEventListener('change', () => {
+            fin.min = inicio.value;
+            if (fin.value && fin.value < inicio.value) fin.value = '';
+        });
+    </script>
+}

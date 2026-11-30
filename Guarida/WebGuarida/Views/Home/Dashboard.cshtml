@@ -14,7 +14,7 @@
             <div class="card-body">
                 <div class="row no-gutters align-items-center">
                     <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Productos Activos</div>
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Productos</div>
                         <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewData["TotalProductos"]</div>
                     </div>
                     <div class="col-auto">
@@ -59,14 +59,15 @@
         </div>
     </div>
 
-    <!-- Ventas del Mes (Placeholder) -->
+    <!-- Ventas del Mes -->
     <div class="col-xl-3 col-md-6 mb-4">
         <div class="card border-left-info shadow h-100 py-2">
             <div class="card-body">
                 <div class="row no-gutters align-items-center">
                     <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Ventas (Pendiente)</div>
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Ventas del Mes</div>
                         <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewData["VentasMes"]</div>
+                        <small class="text-muted">Bs. @ViewData["MontoVentasMes"]</small>
                     </div>
                     <div class="col-auto">
                         <i class="fas fa-cash-register fa-2x text-gray-300"></i>
@@ -79,28 +80,144 @@
 
 <!-- Fila 2: Información adicional -->
 <div class="row">
+    <!-- Resumen de Inventario -->
     <div class="col-lg-6 mb-4">
         <div class="card shadow mb-4">
             <div class="card-header py-3">
                 <h6 class="m-0 font-weight-bold text-primary">Resumen de Inventario</h6>
             </div>
             <div class="card-body">
-                <p>El sistema cuenta actualmente con <strong>@ViewData["TotalProductos"]</strong> productos activos.</p>
+                <p>El sistema cuenta actualmente con <strong>@ViewData["TotalProductos"]</strong> productos en stock.</p>
                 <p>Se requieren reposiciones para <strong>@ViewData["StockBajo"]</strong> productos que están por debajo del stock mínimo.</p>
-                <a asp-controller="Productos" asp-action="Index" class="btn btn-primary btn-sm">Ver Productos</a>
+
+                @if (ViewBag.ProductosStockBajo != null && ViewBag.ProductosStockBajo.Count > 0)
+                {
+                    <hr>
+                    <h6 class="font-weight-bold text-danger">Productos con stock crítico:</h6>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var prod in ViewBag.ProductosStockBajo)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                @prod.Nombre
+                                <span class="badge badge-danger badge-pill">@prod.StockActual / @prod.StockMinimo</span>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <div class="mt-3">
+                    <a asp-controller="Productos" asp-action="Index" class="btn btn-primary btn-sm">
+                        <i class="fas fa-box"></i> Ver Productos
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- Top Productos Vendidos -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-success">Top 5 Productos Más Vendidos (30 días)</h6>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.TopProductos != null && ViewBag.TopProductos.Count > 0)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Producto</th>
+                                    <th class="text-center">Cantidad Vendida</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int contador = 1;
+                                }
+                                @foreach (var prod in ViewBag.TopProductos)
+                                {
+                                    <tr>
+                                        <td>@contador</td>
+                                        <td>@prod.Nombre</td>
+                                        <td class="text-center">
+                                            <span class="badge badge-success">@prod.Cantidad</span>
+                                        </td>
+                                    </tr>
+                                    contador++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center">No hay ventas registradas en los últimos 30 días.</p>
+                }
+
+                <div class="mt-3">
+                    <a asp-controller="Ventas" asp-action="Index" class="btn btn-success btn-sm">
+                        <i class="fas fa-cash-register"></i> Ver Ventas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fila 3: Gestión de Personal -->
+<div class="row">
     <div class="col-lg-6 mb-4">
         <div class="card shadow mb-4">
             <div class="card-header py-3">
                 <h6 class="m-0 font-weight-bold text-primary">Gestión de Personal</h6>
             </div>
             <div class="card-body">
-                <p>Total de empleados registrados: <strong>@ViewData["TotalEmpleados"]</strong></p>
-                <p>Total de clientes en la base de datos: <strong>@ViewData["TotalClientes"]</strong></p>
-                <a asp-controller="Empleados" asp-action="Index" class="btn btn-primary btn-sm">Ver Empleados</a>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="text-center">
+                            <h4 class="font-weight-bold text-primary">@ViewData["TotalEmpleados"]</h4>
+                            <p class="text-muted">Empleados registrados</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-center">
+                            <h4 class="font-weight-bold text-success">@ViewData["TotalClientes"]</h4>
+                            <p class="text-muted">Clientes en la base de datos</p>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <a asp-controller="Empleados" asp-action="Index" class="btn btn-primary btn-sm">
+                        <i class="fas fa-users"></i> Ver Empleados
+                    </a>
+                    <a asp-controller="Clientes" asp-action="Index" class="btn btn-success btn-sm">
+                        <i class="fas fa-user-friends"></i> Ver Clientes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventas de Hoy -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-info">Actividad de Hoy</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <h4 class="font-weight-bold text-info">@ViewData["VentasHoy"]</h4>
+                    <p class="text-muted">Ventas realizadas hoy</p>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <a asp-controller="Ventas" asp-action="Index" class="btn btn-info btn-sm">
+                        <i class="fas fa-chart-line"></i> Ver Reporte de Ventas
+                    </a>
+                </div>
             </div>
         </div>
     </div>

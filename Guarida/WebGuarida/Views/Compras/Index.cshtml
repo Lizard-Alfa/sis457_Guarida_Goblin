@@ -1,0 +1,122 @@
+@model IEnumerable<WebGuarida.Models.Compra>
+
+@{
+    ViewData["Title"] = "Compras";
+    var estadosSeguimiento = (string[])ViewBag.EstadosSeguimiento;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">Compras</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus mr-1"></i> Nueva compra
+    </a>
+</div>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success py-2">@TempData["Ok"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger py-2">@TempData["Error"]</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>N°</th>
+                <th>Fecha</th>
+                <th>Proveedor</th>
+                <th>Tracking</th>
+                <th>Estado de envío</th>
+                <th>Llegada estimada</th>
+                <th class="text-right">Total (USD)</th>
+                <th>Situación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var activa = item.Estado == (int)Estado.Activo;
+                var recibida = item.EstadoEnvio == "Recibido";
+
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@item.IdProveedorNavigation.RazonSocial</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.TrackingNumber) ? "-" : item.TrackingNumber)</td>
+                    <td>
+                        @switch (item.EstadoEnvio)
+                        {
+                            case "Pendiente":
+                                <span class="badge badge-secondary">Pendiente</span>
+                                break;
+                            case "En camino":
+                                <span class="badge badge-info">En camino</span>
+                                break;
+                            case "En Aduana":
+                                <span class="badge badge-warning">En Aduana</span>
+                                break;
+                            case "Recibido":
+                                <span class="badge badge-success">Recibido</span>
+                                break;
+                            case "Cancelado":
+                                <span class="badge badge-danger">Cancelado</span>
+                                break;
+                            default:
+                                <span class="badge badge-light">@item.EstadoEnvio</span>
+                                break;
+                        }
+                    </td>
+                    <td>@(item.FechaEstimada.HasValue ? item.FechaEstimada.Value.ToString("dd/MM/yyyy") : "-")</td>
+                    <td class="text-right">@item.Total.ToString("N2")</td>
+                    <td>
+                        @if (activa)
+                        {
+                            <span class="badge badge-success">Activa</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-danger">Anulada</span>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        <a asp-controller="CompraDetalles" asp-action="Index" asp-route-id="@item.Id"
+                           class="btn btn-sm btn-success">Detalle</a>
+
+                        @if (activa && !recibida)
+                        {
+                            <form asp-action="CambiarEstadoEnvio" asp-route-id="@item.Id" method="post"
+                                  class="d-inline-flex align-items-center">
+                                <select name="estado" class="form-control form-control-sm mx-1" style="width: 120px;">
+                                    @foreach (var est in estadosSeguimiento)
+                                    {
+                                        <option value="@est" selected="@(est == item.EstadoEnvio)">@est</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-info">Actualizar</button>
+                            </form>
+
+                            <form asp-action="Recibir" asp-route-id="@item.Id" method="post"
+                                  onsubmit="return confirm('¿Marcar la compra N° @item.Id como RECIBIDA?\nEl stock de sus productos aumentará.');"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-primary">Recibida</button>
+                            </form>
+                        }
+
+                        @if (activa)
+                        {
+                            <form asp-action="Anular" asp-route-id="@item.Id" method="post"
+                                  onsubmit="return confirm('¿Estás seguro de que deseas anular la compra N° @item.Id?@(recibida ? "\\nComo ya fue recibida, se descontará el stock que había sumado." : "")');"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger">Anular</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

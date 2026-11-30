@@ -1,12 +1,11 @@
 @model IEnumerable<WebGuarida.Models.Descuento>
+
 @{
     ViewData["Title"] = "Descuentos";
-<<<<<<< HEAD
-    var hoy = DateOnly.FromDateTime(DateTime.Today);
 }
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Gestión de Descuentos</h1>
+    <h1 class="h3 mb-0 text-gray-800">Gestión de Descuento</h1>
     <a asp-action="Create" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
         <i class="fas fa-plus fa-sm text-white-50"></i> Nuevo Descuento
     </a>
@@ -14,68 +13,80 @@
 
 <div class="card shadow mb-4">
     <div class="card-header py-3">
-        <h6 class="m-0 font-weight-bold text-primary">Listado de Descuentos</h6>
+        <h6 class="m-0 font-weight-bold text-primary">Listado de Descuento</h6>
     </div>
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-bordered table-hover" id="dataTableDescuentos" width="100%" cellspacing="0">
                 <thead class="thead-dark">
                     <tr>
-                        <th>Nombre de la Promoción</th>
-                        <th class="text-center">Porcentaje</th>
-                        <th>Fecha de Inicio</th>
-                        <th>Fecha Fin</th>
+                        <th>Nombre de la promocion</th>
+                        <th>Porcentage</th>
+                        <th>Fecha de inicio</th>
+                        <th>Fecha fin</th>
                         <th>Descripción</th>
-                        <th class="text-center">Vigencia</th>
-                        <th style="width: 150px;" class="text-center">Acciones</th>
+                        <th>Usuario</th>
+                        <th>Estado</th>
+                        <th style="width: 150px;">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in Model)
                     {
-                        string vigencia = "Sin fechas";
-                        string badgeClass = "badge-secondary";
-
-                        if (item.FechaInicio.HasValue && item.FechaFin.HasValue)
-                        {
-                            if (hoy >= item.FechaInicio && hoy <= item.FechaFin)
-                            {
-                                vigencia = "Vigente";
-                                badgeClass = "badge-success";
-                            }
-                            else if (hoy < item.FechaInicio)
-                            {
-                                vigencia = "Programado";
-                                badgeClass = "badge-info";
-                            }
-                            else
-                            {
-                                vigencia = "Expirado";
-                                badgeClass = "badge-secondary";
-                            }
-                        }
-
                         <tr>
-                            <td class="font-weight-bold">@item.Nombre</td>
+                            <td>@item.Nombre</td>
+                            <td>@item.Porcentaje</td>
+                            <td>@item.FechaInicio</td>
+                            <td>@item.FechaFin</td>
+                            <td>@item.Descripcion</td>
+                            <td>@item.UsuarioRegistro</td>
                             <td class="text-center">
-                                <span class="badge badge-warning text-dark">@item.Porcentaje.ToString("0.##")%</span>
+                                @if (item.Estado == (int)Estado.Activo)
+                                {
+                                    <span class="badge badge-primary">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Expirado</span>
+                                }
                             </td>
-                            <td>@(item.FechaInicio.HasValue ? item.FechaInicio.Value.ToString("d") : "-")</td>
-                            <td>@(item.FechaFin.HasValue ? item.FechaFin.Value.ToString("d") : "-")</td>
-                            <td>@(string.IsNullOrEmpty(item.Descripcion) ? "-" : item.Descripcion)</td>
                             <td class="text-center">
-                                <span class="badge @badgeClass">@vigencia</span>
-                            </td>
-                            <td class="text-center">
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Editar">
-                                    <i class="fas fa-edit"></i>
-                                </a>
+                                @if (item.Estado == (int)Estado.Activo)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-danger btn-sm invisible" aria-hidden="true">
+                                        <i class="fas fa-trash"></i>
+                                    </span>
+                                }
+
                                 <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm" title="Detalles">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" title="Eliminar">
-                                    <i class="fas fa-trash"></i>
-                                </a>
+
+                                @if (item.Estado == (int)Estado.Activo)
+                                {
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm btn-eliminar"
+                                            title="Eliminar"
+                                            data-url="@Url.Action("Delete", "Descuentos", new { id = item.Id })"
+                                            data-detalles-url="@Url.Action("DetallesEliminar", "Descuentos", new { id = item.Id })"
+                                            data-titulo="Eliminar Descuento"
+                                            data-mensaje="¿Está seguro que desea eliminar el siguiente descuento?">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-danger btn-sm invisible" aria-hidden="true">
+                                        <i class="fas fa-trash"></i>
+                                    </span>
+                                }
+
                             </td>
                         </tr>
                     }
@@ -85,10 +96,18 @@
     </div>
 </div>
 
+<!-- Modal de Eliminación -->
+@await Html.PartialAsync("_ModalEliminar")
+
 @section Scripts {
+    <!-- DataTables CSS (SB Admin 2) -->
     <link href="~/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+
+    <!-- DataTables JS -->
     <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
     <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+
+    <!-- Textos en español (gracias al language.url) -->
     <script>
         $(document).ready(function () {
             $('#dataTableDescuentos').DataTable({
@@ -97,67 +116,15 @@
                 },
                 pageLength: 10,
                 lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-                order: [[2, 'desc']],
+                order: [[0, 'asc']], // Ordenar por Nombre de la promoción ascendente
                 columnDefs: [
-                    { orderable: false, targets: 6 }
+                    { orderable: false, targets: 7 } // Columna Acciones (índice 7)
                 ],
+                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                    '<"row"<"col-sm-12"tr>>' +
+                    '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
                 responsive: true
             });
         });
     </script>
 }
-=======
-}
-
-<h1>Descuentos</h1>
-
-<p>
-    <a asp-action="Create">Crear nuevo</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nombre de la promocion</th>
-            <th>Porcentage</th>
-            <th>Fecha de inicio</th>
-            <th>Fecha fin</th>
-            <th>Descripción</th>
-            <th>Usuario</th>
-            <th>Estado</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model) {
-        <tr>
-            <td>@Html.DisplayFor(model => item.Nombre) </td>
-            <td>@Html.DisplayFor(model => item.Porcentaje)</td>
-            <td>@Html.DisplayFor(model => item.FechaInicio)</td>
-            <td>@Html.DisplayFor(model => item.FechaFin)</td>
-            <td>@Html.DisplayFor(model => item.Descripcion)</td>
-            <td>@Html.DisplayFor(model => item.UsuarioRegistro)</td>
-                <td>
-                    @switch ((Estado)item.Estado)
-                    {
-                        case Estado.Activo:
-                            <span class="badge bg-success">Activo</span>
-                            break;
-                        case Estado.Inactivo:
-                            <span class="badge bg-secondary">Inactivo</span>
-                            break;
-                    }
-                </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
-<style>
-    .badge {
-        color: #000 !important;
-    }
-</style>
->>>>>>> 83b360ff33a8a85b98ff5007bee48a0af54d2fc2

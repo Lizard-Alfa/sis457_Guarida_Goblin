@@ -7,14 +7,29 @@
     var descPorc = (decimal)(ViewBag.DescuentoPorcentaje ?? 0m);
     var descNombre = (string?)ViewBag.DescuentoNombre;
     var usuario = (string?)ViewBag.Usuario ?? "";
+
+    var metodosPago = new[] { "Efectivo", "QR", "Transferencia", "Tarjeta" };
+
+    // (id, etiqueta, maxlength, solo números)
+    var camposCliente = new[]
+    {
+        (Id: "mCi",        Label: "CI/NIT *",  Max: 15,  Num: true),
+        (Id: "mNombres",   Label: "Nombres *", Max: 100, Num: false),
+        (Id: "mApellidos", Label: "Apellidos", Max: 100, Num: false)
+    };
 }
 
-<div class="pv-header d-flex justify-content-between align-items-center mb-3">
-    <h2 class="m-0"><i class="fas fa-cash-register mr-2"></i>Punto de Ventas</h2>
+<!-- Encabezado -->
+<div class="card bg-gradient-primary text-white shadow mb-4">
+    <div class="card-body py-3 d-sm-flex align-items-center justify-content-between">
+        <h1 class="h3 mb-0 text-white">
+            <i class="fas fa-cash-register fa-fw mr-2"></i>Punto de Ventas
+        </h1>
 
-    <div class="text-right small">
-        <div><strong>Usuario:</strong> @usuario</div>
-        <div><strong>Fecha:</strong> <span id="fechaVentas"></span></div>
+        <div class="text-sm-right small mt-2 mt-sm-0">
+            <div><i class="fas fa-user fa-sm fa-fw mr-1 text-white-50"></i><strong>Usuario:</strong> @usuario</div>
+            <div><i class="fas fa-calendar fa-sm fa-fw mr-1 text-white-50"></i><strong>Fecha:</strong> <span id="fechaVentas"></span></div>
+        </div>
     </div>
 </div>
 
@@ -28,28 +43,38 @@
     <div class="col-lg-7">
 
         <!-- Cliente -->
-        <div class="card shadow mb-3">
+        <div class="card shadow mb-4 border-left-primary">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-user fa-sm fa-fw mr-1"></i>Cliente
+                </h6>
+            </div>
             <div class="card-body">
                 <div class="row align-items-end">
 
                     <div class="col-md-4 mb-2">
-                        <label class="font-weight-bold">Buscar por CI/NIT</label>
+                        <label class="font-weight-bold small text-gray-800">Buscar por CI/NIT</label>
                         <div class="input-group">
-                            <input type="text" id="ci" class="form-control" placeholder="CI o NIT" autocomplete="off" maxlength="15"
-                                   oninput="this.value = this.value.replace(/[^0-9]/g, '')" autofocus />
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-light border-0"><i class="fas fa-id-card"></i></span>
+                            </div>
+                            <input type="text" id="ci" class="form-control bg-light border-0" placeholder="CI o NIT"
+                                   autocomplete="off" maxlength="15" data-solo-numeros autofocus />
                         </div>
                     </div>
-                    <div class="col-md-6 mb-2">
-                        <label class="font-weight-bold">Cliente</label>
-                        <input type="text" id="clienteNombre" class="form-control"
+
+                    <div class="col-md-5 mb-2">
+                        <label class="font-weight-bold small text-gray-800">Cliente</label>
+                        <input type="text" id="clienteNombre" class="form-control bg-light border-0"
                                readonly placeholder="Sin cliente seleccionado" />
                     </div>
 
-                    <div class="col-md-2 mb-2">
+                    <div class="col-md-3 mb-2">
                         <button type="button" id="btnNuevoCliente"
-                                class="btn btn-success btn-block"
+                                class="btn btn-success btn-icon-split btn-block"
                                 data-toggle="modal" data-target="#modalCliente">
-                            + Nuevo
+                            <span class="icon text-white-50"><i class="fas fa-plus"></i></span>
+                            <span class="text">Nuevo</span>
                         </button>
                     </div>
 
@@ -60,22 +85,26 @@
         </div>
 
         <!-- Productos -->
-        <div class="card shadow">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-boxes fa-sm fa-fw mr-1"></i>Productos
+                </h6>
+            </div>
             <div class="card-body">
 
                 <div class="input-group mb-3">
-                    <input type="text" id="q" class="form-control"
+                    <input type="text" id="q" class="form-control bg-light border-0 small"
                            placeholder="Buscar producto por código o nombre"
                            autocomplete="off" />
                     <div class="input-group-append">
-                        <button type="button" id="btnLimpiarBusqueda"
-                                class="btn btn-secondary">
-                            Limpiar
+                        <button type="button" id="btnLimpiarBusqueda" class="btn btn-secondary">
+                            <i class="fas fa-times fa-sm"></i> Limpiar
                         </button>
                     </div>
                 </div>
 
-                <div class="pv-productos">
+                <div style="max-height: 62vh; overflow-y: auto;">
                     <div id="productos" class="row"></div>
                 </div>
 
@@ -88,13 +117,15 @@
     <div class="col-lg-5">
 
         <!-- Carrito -->
-        <div class="card shadow mb-3">
+        <div class="card shadow mb-4">
             <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Detalle de Ventas</h6>
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-shopping-cart fa-sm fa-fw mr-1"></i>Detalle de Ventas
+                </h6>
             </div>
 
             <div class="card-body p-0">
-                <div class="pv-cart">
+                <div class="table-responsive" style="max-height: 34vh; overflow-y: auto;">
                     <table class="table table-sm table-hover mb-0">
                         <thead class="thead-light">
                             <tr>
@@ -113,22 +144,26 @@
         </div>
 
         <!-- Pago -->
-        <div class="card shadow mb-3">
+        <div class="card shadow mb-4 border-left-success">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-success">
+                    <i class="fas fa-money-bill-wave fa-sm fa-fw mr-1"></i>Pago
+                </h6>
+            </div>
             <div class="card-body">
 
-                <label class="font-weight-bold">Observaciones</label>
-                <input type="text" id="obs" class="form-control mb-3"
+                <label class="font-weight-bold small text-gray-800">Observaciones</label>
+                <input type="text" id="obs" class="form-control bg-light border-0 mb-3"
                        placeholder="Sin observaciones" maxlength="500" />
 
-                <div class="d-flex justify-content-between mb-2">
+                <div class="d-flex justify-content-between mb-2 text-gray-800">
                     <strong>Subtotal</strong>
                     <span id="subtotal">0.00</span>
                 </div>
 
-                <div class="d-flex justify-content-between mb-2">
+                <div class="d-flex justify-content-between mb-2 text-gray-800">
                     <strong>
                         Descuento
-
                         @if (descPorc > 0)
                         {
                             <span class="badge badge-success">
@@ -141,64 +176,63 @@
                             <span class="badge badge-secondary">Sin descuento</span>
                         }
                     </strong>
-
                     <span id="descuento">0.00</span>
                 </div>
 
                 <hr />
 
                 <div class="form-group row align-items-center">
-                    <label class="col-5 font-weight-bold">Método de pago</label>
+                    <label class="col-5 font-weight-bold small text-gray-800 mb-0">Método de pago</label>
                     <div class="col-7">
-                        <select id="metodo" class="form-control">
-                            <option value="Efectivo">Efectivo</option>
-                            <option value="QR">QR</option>
-                            <option value="Transferencia">Transferencia</option>
-                            <option value="Tarjeta">Tarjeta</option>
+                        <select id="metodo" class="form-control bg-light border-0">
+                            @foreach (var m in metodosPago)
+                            {
+                                <option value="@m">@m</option>
+                            }
                         </select>
                     </div>
                 </div>
 
                 <div id="bloqueEfectivo">
-
                     <div class="form-group row align-items-center">
-                        <label class="col-5 font-weight-bold">Recibido</label>
+                        <label class="col-5 font-weight-bold small text-gray-800 mb-0">Recibido</label>
                         <div class="col-7">
-                            <input type="number" id="recibido" class="form-control"
+                            <input type="number" id="recibido" class="form-control bg-light border-0"
                                    min="0" step="0.01" placeholder="0.00" />
                         </div>
                     </div>
 
                     <div class="d-flex justify-content-between mb-2">
-                        <strong>Cambio</strong>
-                        <span id="cambio" class="font-weight-bold">0.00</span>
+                        <strong class="text-gray-800">Cambio</strong>
+                        <span id="cambio" class="font-weight-bold text-success">0.00</span>
                     </div>
-
                 </div>
 
-                <div class="pv-total d-flex justify-content-between align-items-center mt-3">
-                    <span>Total</span>
-                    <strong id="total">0.00</strong>
+                <div class="bg-gradient-primary text-white rounded d-flex justify-content-between align-items-center mt-3 px-3 py-3">
+                    <span class="h5 mb-0 text-white">Total</span>
+                    <strong id="total" class="h4 mb-0 text-white">0.00</strong>
                 </div>
 
                 <div class="row mt-3">
                     <div class="col-6">
-                        <button type="button" id="btnRegistrar"
-                                class="btn btn-success btn-block">
-                            <i class="fas fa-check mr-1"></i> Registrar
+                        <button type="button" id="btnRegistrar" class="btn btn-success btn-icon-split btn-block">
+                            <span class="icon text-white-50"><i class="fas fa-check"></i></span>
+                            <span class="text">Registrar</span>
                         </button>
                     </div>
 
                     <div class="col-6">
-                        <button type="button" id="btnCancelar"
-                                class="btn btn-danger btn-block">
-                            <i class="fas fa-times mr-1"></i> Cancelar
+                        <button type="button" id="btnCancelar" class="btn btn-danger btn-icon-split btn-block">
+                            <span class="icon text-white-50"><i class="fas fa-times"></i></span>
+                            <span class="text">Cancelar</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="mt-3">
-                    <a asp-action="Index" class="small">Ver historial de ventas</a>
+                    <a asp-action="Index" class="small">
+                        <i class="fas fa-list fa-sm fa-fw mr-1"></i>Ver historial de ventas
+                    </a>
                 </div>
 
             </div>
@@ -208,16 +242,15 @@
 </div>
 
 <!-- Nuevo cliente -->
-<div class="modal fade" id="modalCliente" tabindex="-1" role="dialog"
-     aria-hidden="true">
-
+<div class="modal fade" id="modalCliente" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title">Nuevo cliente</h5>
-                <button type="button" class="close" data-dismiss="modal"
-                        aria-label="Cerrar">
+                <h5 class="modal-title text-primary font-weight-bold">
+                    <i class="fas fa-user-plus fa-sm fa-fw mr-1"></i>Nuevo cliente
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -226,36 +259,27 @@
 
                 <div id="modalAviso" class="alert alert-warning d-none"></div>
 
-                <div class="form-group">
-                    <label>CI/NIT *</label>
-                    <input type="text" id="mCi" class="form-control" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
-                </div>
-
-                <div class="form-group">
-                    <label>Nombres *</label>
-                    <input type="text" id="mNombres" class="form-control" maxlength="100" />
-                </div>
-
-                <div class="form-group">
-                    <label>Apellidos</label>
-                    <input type="text" id="mApellidos" class="form-control" maxlength="100" />
-                </div>
+                @foreach (var c in camposCliente)
+                {
+                    <div class="form-group">
+                        <label class="font-weight-bold small text-gray-800">@c.Label</label>
+                        <input type="text" id="@c.Id" class="form-control bg-light border-0" maxlength="@c.Max"
+                        @(c.Num ? "data-solo-numeros=1" : "") />
+                    </div>
+                }
 
             </div>
 
             <div class="modal-footer">
-                <button type="button" id="btnUsarExistente"
-                        class="btn btn-outline-primary d-none">
+                <button type="button" id="btnUsarExistente" class="btn btn-outline-primary d-none">
                     Usar cliente existente
                 </button>
 
-                <button type="button" class="btn btn-secondary"
-                        data-dismiss="modal">
-                    Cerrar
-                </button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
 
-                <button type="button" id="btnGuardarCliente" class="btn btn-success">
-                    Guardar
+                <button type="button" id="btnGuardarCliente" class="btn btn-success btn-icon-split">
+                    <span class="icon text-white-50"><i class="fas fa-save"></i></span>
+                    <span class="text">Guardar</span>
                 </button>
             </div>
 
@@ -268,186 +292,107 @@
     <script>
         (function () {
 
-            // Direcciones del sistema
+            // ---------- Configuración ----------
             const KEY = 'VentasState';
             const DESC = @descPorc.ToString(inv);
 
-            const URL_PRODUCTOS = '@Url.Action("BuscarProductos", "Ventas")';
-            const URL_CLIENTE = '@Url.Action("BuscarCliente", "Ventas")';
-            const URL_NUEVO_CLIENTE = '@Url.Action("CrearClienteRapido", "Ventas")';
-            const URL_REGISTRAR = '@Url.Action("Registrar", "Ventas")';
-            const URL_STOCK = '@Url.Action("StockProductos", "Ventas")';
-            const URL_DETALLE = '@Url.Action("Index", "VentaDetalles")';
-
-            const $ = id => document.getElementById(id);
-
-            const formatter = new Intl.NumberFormat('es-BO', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-
-            const money = n => formatter.format(
-                Math.round((Number(n) + Number.EPSILON) * 100) / 100
-            );
-
-            const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            }[c]));
+            const URL = {
+                productos: '@Url.Action("BuscarProductos", "Ventas")',
+                cliente: '@Url.Action("BuscarCliente", "Ventas")',
+                nuevoCliente: '@Url.Action("CrearClienteRapido", "Ventas")',
+                registrar: '@Url.Action("Registrar", "Ventas")',
+                stock: '@Url.Action("StockProductos", "Ventas")',
+                detalle: '@Url.Action("Index", "VentaDetalles")'
+            };
 
             const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
                 '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="100%" height="100%" fill="#e9ecef"/><text x="50%" y="50%" fill="#adb5bd" font-size="18" text-anchor="middle" dominant-baseline="middle">Sin imagen</text></svg>'
             );
 
-            function imgSrc(url) {
-                if (!url) return PLACEHOLDER;
+            // ---------- Utilidades ----------
+            const $ = id => document.getElementById(id);
+            const show = (el, visible) => el.classList.toggle('d-none', !visible);
+            const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
-                return (/^(https?:)?\/\//.test(url) || url.startsWith('/'))
-                    ? url : '/' + url;
-            }
+            const formatter = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const money = n => formatter.format(r2(n));
 
-            // Guardar los datos de la venta
-            function estadoVacio() {
-                return {
-                    cliente: null,
-                    ci: '',
-                    items: [],
-                    metodo: 'Efectivo',
-                    recibido: '',
-                    obs: '',
-                    q: ''
-                };
-            }
+            const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+            const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
+
+            const imgSrc = url => !url ? PLACEHOLDER
+                : (/^(https?:)?\/\//.test(url) || url.startsWith('/')) ? url : '/' + url;
+
+            const debounce = (fn, ms) => {
+                let t;
+                return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+            };
+
+            const getJson = async url => {
+                const r = await fetch(url, { cache: 'no-store' });
+                if (!r.ok) throw new Error();
+                return r.json();
+            };
+
+            const postJson = (url, body) => fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken':
+                        document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? ''
+                },
+                body: JSON.stringify(body)
+            });
+
+            // Solo números en los campos marcados
+            document.querySelectorAll('[data-solo-numeros]').forEach(el =>
+                el.addEventListener('input', () => { el.value = el.value.replace(/[^0-9]/g, ''); })
+            );
+
+            // ---------- Estado de la venta ----------
+            const estadoVacio = () => ({
+                cliente: null, ci: '', items: [], metodo: 'Efectivo', recibido: '', obs: '', q: ''
+            });
 
             let state = estadoVacio();
+            try { Object.assign(state, JSON.parse(sessionStorage.getItem(KEY))); } catch { }
 
-            try {
-                const guardado = sessionStorage.getItem(KEY);
-                if (guardado) {
-                    state = Object.assign(estadoVacio(), JSON.parse(guardado));
-                }
-            } catch { }
+            const guardar = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { } };
 
-            function guardarEstado() {
-                try {
-                    sessionStorage.setItem(KEY, JSON.stringify(state));
-                } catch { }
-            }
-
-            function limpiarEstado() {
-                sessionStorage.removeItem(KEY);
+            const limpiarEstado = () => {
+                try { sessionStorage.removeItem(KEY); } catch { }
                 state = estadoVacio();
-            }
+            };
 
-            // Mostrar mensajes
+            const guardarYRender = () => { guardar(); renderCarrito(); };
+
+            // ---------- Mensajes ----------
             let msgTimer;
-
             function aviso(texto, tipo = 'danger') {
                 const m = $('msg');
-
                 m.className = 'alert alert-' + tipo + ' py-2';
                 m.textContent = texto;
-
                 clearTimeout(msgTimer);
-
-                msgTimer = setTimeout(() => {
-                    m.classList.add('d-none');
-                }, 4000);
+                msgTimer = setTimeout(() => show(m, false), 4000);
             }
 
-            // Fecha y hora
+            // ---------- Fecha ----------
             function actualizarFecha() {
                 const d = new Date();
-
-                const fecha = d.toLocaleDateString('es-BO');
-                const hora = d.toLocaleTimeString('es-BO', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: false
-                });
-
-                $('fechaVentas').textContent = fecha + ' ' + hora;
+                $('fechaVentas').textContent =
+                    d.toLocaleDateString('es-BO') + ' ' +
+                    d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false });
             }
-
             actualizarFecha();
             setInterval(actualizarFecha, 30000);
 
-            // Calcular los totales
+            // ---------- Totales ----------
             function totales() {
-                const subtotal = state.items.reduce(
-                    (total, item) => total + item.precio * item.cantidad, 0
-                );
-
-                const descuento = Math.round(
-                    (subtotal * DESC / 100 + Number.EPSILON) * 100
-                ) / 100;
-
-                return {
-                    subtotal,
-                    descuento,
-                    total: subtotal - descuento
-                };
+                const subtotal = state.items.reduce((t, i) => t + i.precio * i.cantidad, 0);
+                const descuento = r2(subtotal * DESC / 100);
+                return { subtotal, descuento, total: subtotal - descuento };
             }
 
-            // Mostrar los productos del carrito
-            function renderCarrito() {
-                const tb = $('carrito');
-
-                if (state.items.length === 0) {
-                    tb.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="text-center text-muted py-3">
-                            Agrega productos desde la lista
-                        </td>
-                    </tr>`;
-                } else {
-                    tb.innerHTML = state.items.map((i, idx) => `
-                    <tr>
-                        <td>
-                            <div class="font-weight-bold">${esc(i.nombre)}</div>
-                            <small class="text-muted">${esc(i.codigo)}</small>
-                        </td>
-
-                        <td class="text-right">${money(i.precio)}</td>
-
-                        <td class="text-center text-nowrap">
-                            <button type="button" class="btn btn-sm btn-outline-danger"
-                                    data-act="menos" data-idx="${idx}">−</button>
-
-                            <input type="number"
-                                   class="pv-qty form-control form-control-sm d-inline-block text-center"
-                                   style="width: 60px;"
-                                   min="1"
-                                   max="${i.stock}"
-                                   value="${i.cantidad}"
-                                   data-idx="${idx}"
-                                   data-act="set-cantidad" />
-
-                            <button type="button" class="btn btn-sm btn-outline-success"
-                                    data-act="mas" data-idx="${idx}">+</button>
-                        </td>
-
-                        <td class="text-right">
-                            ${money(i.precio * i.cantidad)}
-                        </td>
-
-                        <td>
-                            <button type="button" class="btn btn-sm btn-outline-secondary"
-                                    data-act="del" data-idx="${idx}" title="Eliminar">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `).join('');
-                }
-
-                renderTotales();
-            }
-
-            // Actualizar los totales
             function renderTotales() {
                 const t = totales();
 
@@ -456,226 +401,237 @@
                 $('total').textContent = money(t.total);
 
                 const efectivo = state.metodo === 'Efectivo';
-
-                $('bloqueEfectivo').classList.toggle('d-none', !efectivo);
+                show($('bloqueEfectivo'), efectivo);
 
                 if (efectivo) {
-                    const recibido = parseFloat(state.recibido) || 0;
-                    const cambio = recibido - t.total;
-
-                    $('cambio').textContent = money(cambio > 0 ? cambio : 0);
+                    const cambio = (parseFloat(state.recibido) || 0) - t.total;
+                    $('cambio').textContent = money(Math.max(cambio, 0));
                 }
             }
 
-            // Mostrar el cliente seleccionado
-            function renderCliente() {
-                $('clienteNombre').value = state.cliente
-                    ? state.cliente.nombre : '';
+            // ---------- Carrito ----------
+            function renderCarrito() {
+                $('carrito').innerHTML = state.items.length === 0
+                    ? `<tr>
+                                 <td colspan="5" class="text-center text-gray-500 py-4">
+                                   <i class="fas fa-shopping-cart fa-2x text-gray-300 d-block mb-2"></i>
+                                   Agrega productos desde la lista
+                                 </td>
+                               </tr>`
+                    : state.items.map((i, idx) => `
+                               <tr>
+                                 <td>
+                                   <div class="font-weight-bold text-gray-800">${esc(i.nombre)}</div>
+                                   <small class="text-gray-500">${esc(i.codigo)}</small>
+                                 </td>
+                                 <td class="text-right">${money(i.precio)}</td>
+                                 <td class="text-center text-nowrap">
+                                   <button type="button" class="btn btn-sm btn-outline-danger" data-act="menos" data-idx="${idx}">−</button>
+                                   <input type="number" class="form-control form-control-sm d-inline-block text-center"
+                                          style="width: 60px;" min="1" max="${i.stock}" value="${i.cantidad}"
+                                          data-idx="${idx}" data-act="set-cantidad" />
+                                   <button type="button" class="btn btn-sm btn-outline-success" data-act="mas" data-idx="${idx}">+</button>
+                                 </td>
+                                 <td class="text-right font-weight-bold text-gray-800">${money(i.precio * i.cantidad)}</td>
+                                 <td>
+                                   <button type="button" class="btn btn-danger btn-circle btn-sm"
+                                           data-act="del" data-idx="${idx}" title="Eliminar">
+                                     <i class="fas fa-trash"></i>
+                                   </button>
+                                 </td>
+                               </tr>`).join('');
 
-                $('clienteInfo').innerHTML = state.cliente
-                    ? '<span class="text-success">Cliente seleccionado</span>'
-                    : '';
+                renderTotales();
             }
 
-            // Mostrar los productos disponibles
+            function agregar(p, cantidad = 1) {
+                cantidad = Math.max(1, parseInt(cantidad, 10) || 1);
+
+                let item = state.items.find(i => i.id === p.id);
+                if (!item) {
+                    item = { id: p.id, codigo: p.codigo, nombre: p.nombre, precio: Number(p.precio), cantidad: 0 };
+                    state.items.push(item);
+                }
+
+                item.stock = p.stock;
+                item.cantidad += cantidad;
+
+                if (item.cantidad > p.stock) {
+                    item.cantidad = p.stock;
+                    aviso(`Stock insuficiente. Disponible: ${p.stock}.`, 'warning');
+                }
+
+                guardarYRender();
+            }
+
+            // Acciones de los botones del carrito (devolver false cancela el cambio)
+            const accionesCarrito = {
+                mas: i => {
+                    if (i.cantidad >= i.stock) { aviso('Stock máximo alcanzado.', 'warning'); return false; }
+                    i.cantidad++;
+                },
+                menos: (i, idx) => { i.cantidad > 1 ? i.cantidad-- : state.items.splice(idx, 1); },
+                del: (_, idx) => { state.items.splice(idx, 1); }
+            };
+
+            $('carrito').addEventListener('click', e => {
+                const b = e.target.closest('button[data-act]');
+                if (!b) return;
+
+                const idx = Number(b.dataset.idx);
+                const item = state.items[idx];
+                if (!item) return;
+
+                if (accionesCarrito[b.dataset.act]?.(item, idx) === false) return;
+                guardarYRender();
+            });
+
+            $('carrito').addEventListener('focusout', e => {
+                const input = e.target.closest('input[data-act="set-cantidad"]');
+                const item = input && state.items[Number(input.dataset.idx)];
+                if (!item) return;
+
+                let cantidad = Math.max(1, parseInt(input.value, 10) || 1);
+
+                if (cantidad > item.stock) {
+                    cantidad = item.stock;
+                    aviso(`Stock insuficiente. Disponible: ${item.stock}.`, 'warning');
+                }
+
+                item.cantidad = input.value = cantidad;
+                guardar();
+                renderTotales();
+            });
+
+            $('carrito').addEventListener('keydown', e => {
+                if (e.key === 'Enter' && e.target.matches('input[data-act="set-cantidad"]')) {
+                    e.preventDefault();
+                    e.target.blur();
+                }
+            });
+
+            // ---------- Productos ----------
+            let catalogo = new Map();
+            let reqProductos = 0;
+
+            const msgProductos = (html, cls = 'text-gray-500') => {
+                $('productos').innerHTML = `<div class="col-12 text-center ${cls} py-4">${html}</div>`;
+            };
+
             function renderProductos(lista) {
-                const cont = $('productos');
+                catalogo = new Map(lista.map(p => [String(p.id), p]));
 
                 if (!lista.length) {
-                    cont.innerHTML = `
-                                <div class="col-12 text-center text-muted py-4">
-                                    No se encontraron productos
-                                </div>`;
+                    msgProductos('<i class="fas fa-box-open fa-2x text-gray-300 d-block mb-2"></i>No se encontraron productos');
                     return;
                 }
 
-                cont.innerHTML = lista.map(p => {
+                $('productos').innerHTML = lista.map(p => {
                     const agotado = p.stock <= 0;
 
                     return `
-                                <div class="col-md-4 col-6 mb-3">
-                                    <div class="card h-100 pv-card">
+                            <div class="col-xl-4 col-md-6 col-6 mb-3">
+                              <div class="card shadow-sm h-100 border-bottom-primary">
+                                <img src="${esc(imgSrc(p.imagenUrl))}" class="card-img-top"
+                                     style="height: 140px; object-fit: cover;" alt="Producto" loading="lazy"
+                                     onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
 
-                                        <img src="${esc(imgSrc(p.imagenUrl))}"
-                                             class="card-img-top"
-                                             alt="Producto"
-                                             loading="lazy"
-                                             onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+                                <div class="card-body p-2 d-flex flex-column">
+                                  <div class="font-weight-bold small text-gray-800">${esc(p.nombre)}</div>
+                                  <small class="text-gray-500">${esc(p.codigo)} · ${esc(p.categoria)}</small>
 
-                                        <div class="card-body p-2 d-flex flex-column">
-
-                                            <div class="font-weight-bold small">
-                                                ${esc(p.nombre)}
-                                            </div>
-
-                                            <small class="text-muted">
-                                                ${esc(p.codigo)} · ${esc(p.categoria)}
-                                            </small>
-
-                                            <div class="mt-auto pt-2">
-
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <strong>Bs ${money(p.precio)}</strong>
-
-                                                    <span class="badge ${agotado ? 'badge-danger' : 'badge-secondary'}">
-                                                        Stock: ${p.stock}
-                                                    </span>
-                                                </div>
-
-                                                <button type="button"
-                                                        class="btn btn-sm btn-primary btn-block"
-                                                        data-add='${esc(JSON.stringify({
-                                                         id: p.id,
-                                                        codigo: p.codigo,
-                                                        nombre: p.nombre,
-                                                        precio: p.precio,
-                                                        stock: p.stock
-                                                        }))}'
-                                                        ${agotado ? 'disabled' : ''}>
-                                                    Agregar
-                                                </button>
-
-                                            </div>
-                                       </div>
+                                  <div class="mt-auto pt-2">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                      <strong class="text-primary">Bs ${money(p.precio)}</strong>
+                                      <span class="badge ${agotado ? 'badge-danger' : 'badge-secondary'}">Stock: ${p.stock}</span>
                                     </div>
-                                </div>`;
+
+                                    <button type="button" class="btn btn-sm btn-primary btn-block"
+                                            data-add="${esc(p.id)}" ${agotado ? 'disabled' : ''}>
+                                      <i class="fas fa-cart-plus fa-sm"></i> Agregar
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>`;
                 }).join('');
             }
 
-            // Buscar productos
-            let reqProductos = 0;
-
             async function cargarProductos() {
                 const mi = ++reqProductos;
-                const cont = $('productos');
-
-                cont.innerHTML = `
-                            <div class="col-12 text-center text-muted py-4">
-                                Cargando productos...
-                            </div>`;
+                msgProductos('<i class="fas fa-spinner fa-spin mr-1"></i> Cargando productos...');
 
                 try {
-                    const r = await fetch(
-                        URL_PRODUCTOS + '?q=' + encodeURIComponent($('q').value.trim()),
-                        { cache: 'no-store' }
-                    );
-
-                    if (!r.ok) throw new Error();
-
-                    const lista = await r.json();
-
-                    if (mi === reqProductos) {
-                        renderProductos(lista);
-                    }
-
+                    const lista = await getJson(URL.productos + '?q=' + encodeURIComponent($('q').value.trim()));
+                    if (mi === reqProductos) renderProductos(lista);
                 } catch {
-                    if (mi === reqProductos) {
-                        cont.innerHTML = `
-                                    <div class="col-12 text-center text-danger py-3">
-                                        No se pudieron cargar los productos.
-                                    </div>`;
-                    }
+                    if (mi === reqProductos) msgProductos('No se pudieron cargar los productos.', 'text-danger');
                 }
             }
 
-            // Actualizar el stock de los productos del carrito
+            // Actualiza stock y precios de lo que hay en el carrito
             async function sincronizarCarrito() {
                 if (!state.items.length) return;
 
                 try {
-                    const qs = state.items.map(i =>
-                        'ids=' + encodeURIComponent(i.id)
-                    ).join('&');
-
-                    const r = await fetch(URL_STOCK + '?' + qs, {
-                        cache: 'no-store'
-                    });
-
-                    if (!r.ok) return;
-
-                    const datos = await r.json();
+                    const datos = await getJson(
+                        URL.stock + '?' + state.items.map(i => 'ids=' + encodeURIComponent(i.id)).join('&')
+                    );
                     const mapa = new Map(datos.map(d => [d.id, d]));
-
                     let cambio = false;
 
                     state.items = state.items.filter(i => {
                         const d = mapa.get(i.id);
 
-                        if (!d || !d.activo || d.stock <= 0) {
-                            cambio = true;
-                            return false;
-                        }
+                        if (!d || !d.activo || d.stock <= 0) { cambio = true; return false; }
 
                         i.stock = d.stock;
                         i.precio = Number(d.precio);
 
-                        if (i.cantidad > d.stock) {
-                            i.cantidad = d.stock;
-                            cambio = true;
-                        }
-
+                        if (i.cantidad > d.stock) { i.cantidad = d.stock; cambio = true; }
                         return true;
                     });
 
-                    guardarEstado();
-                    renderCarrito();
-
-                    if (cambio) {
-                        aviso('Se actualizaron las cantidades según el stock disponible.', 'warning');
-                    }
-
+                    guardarYRender();
+                    if (cambio) aviso('Se actualizaron las cantidades según el stock disponible.', 'warning');
                 } catch { }
             }
 
-            function refrescar() {
+            const refrescar = () => { cargarProductos(); sincronizarCarrito(); };
+
+            const buscarProductos = () => {
+                state.q = $('q').value;
+                guardar();
                 cargarProductos();
-                sincronizarCarrito();
+            };
+
+            $('productos').addEventListener('click', e => {
+                const p = catalogo.get(e.target.closest('button[data-add]')?.dataset.add);
+                if (p) agregar(p);
+            });
+
+            $('q').addEventListener('input', debounce(buscarProductos, 300));
+
+            $('btnLimpiarBusqueda').addEventListener('click', () => {
+                $('q').value = '';
+                buscarProductos();
+            });
+
+            // ---------- Cliente ----------
+            function renderCliente() {
+                $('clienteNombre').value = state.cliente?.nombre ?? '';
+                $('clienteInfo').innerHTML = state.cliente
+                    ? '<span class="text-success"><i class="fas fa-check-circle fa-sm mr-1"></i>Cliente seleccionado</span>'
+                    : '';
             }
 
-           
-                function agregar(p, cantidad = 1) {
-                    const existente = state.items.find(i => i.id === p.id);
-
-                    
-                    cantidad = parseInt(cantidad, 10);
-                    if (isNaN(cantidad) || cantidad < 1) cantidad = 1;
-
-                    if (existente) {
-                      
-                        const nuevaCantidad = existente.cantidad + cantidad;
-
-                        if (nuevaCantidad > p.stock) {
-                            aviso(`Stock insuficiente. Disponible: ${p.stock}.`, 'warning');
-                            existente.cantidad = p.stock;
-                        } else {
-                            existente.cantidad = nuevaCantidad;
-                        }
-
-                        existente.stock = p.stock;
-
-                    } else {
-                
-                        const cantFinal = cantidad > p.stock ? p.stock : cantidad;
-
-                        if (cantidad > p.stock) {
-                            aviso(`Stock insuficiente. Se agregaron ${p.stock}.`, 'warning');
-                        }
-
-                        state.items.push({
-                            id: p.id,
-                            codigo: p.codigo,
-                            nombre: p.nombre,
-                            precio: Number(p.precio),
-                            stock: p.stock,
-                            cantidad: cantFinal
-                        });
-                    }
-
-                    guardarEstado();
-                    renderCarrito();
+            function setCliente(c) {
+                state.cliente = c ? { id: c.id, ci: c.ci, nombre: c.nombre } : null;
+                if (c) state.ci = c.ci;
+                guardar();
+                renderCliente();
             }
 
-            // Buscar cliente
             async function buscarCliente() {
                 const ci = $('ci').value.trim();
 
@@ -685,77 +641,67 @@
                 }
 
                 try {
-                    const r = await fetch(
-                        URL_CLIENTE + '?ci=' + encodeURIComponent(ci)
-                    );
-
-                    if (!r.ok) throw new Error();
-
-                    const d = await r.json();
+                    const d = await getJson(URL.cliente + '?ci=' + encodeURIComponent(ci));
 
                     if (d.encontrado) {
-                        state.cliente = {
-                            id: d.id,
-                            ci: d.ci,
-                            nombre: d.nombre
-                        };
-
-                        state.ci = ci;
-
-                        guardarEstado();
-                        renderCliente();
-
+                        setCliente(d);
                     } else {
-                        state.cliente = null;
-
-                        guardarEstado();
-                        renderCliente();
-
-                        $('clienteInfo').innerHTML = `
-                                    <span class="text-danger">
-                                        No existe un cliente con ese CI/NIT.
-                                    </span>
-                                    Usa el botón Nuevo para registrarlo.`;
+                        setCliente(null);
+                        $('clienteInfo').innerHTML =
+                            '<span class="text-danger">No existe un cliente con ese CI/NIT.</span> Usa el botón Nuevo para registrarlo.';
                     }
-
                 } catch {
                     aviso('No se pudo buscar el cliente.');
                 }
             }
 
-            // Ventana de nuevo cliente (Bootstrap 4)
+            const buscarClienteDiferido = debounce(() => {
+                if ($('ci').value.trim().length >= 4) buscarCliente();
+            }, 500);
+
+            $('ci').addEventListener('input', () => {
+                state.ci = $('ci').value;
+
+                if (state.cliente && state.ci.trim() !== state.cliente.ci) {
+                    state.cliente = null;
+                    renderCliente();
+                }
+
+                guardar();
+                buscarClienteDiferido();
+            });
+
+            // ---------- Modal: nuevo cliente ----------
             let existenteTmp = null;
+
+            const modal = accion => window.jQuery('#modalCliente').modal(accion);
+
+            function avisoModal(texto) {
+                const av = $('modalAviso');
+                av.textContent = texto;
+                show(av, !!texto);
+            }
+
+            function resetModal() {
+                avisoModal('');
+                show($('btnUsarExistente'), false);
+                existenteTmp = null;
+            }
 
             function abrirModal() {
                 $('mCi').value = $('ci').value.trim();
                 $('mNombres').value = '';
                 $('mApellidos').value = '';
-
-                $('modalAviso').classList.add('d-none');
-                $('btnUsarExistente').classList.add('d-none');
-
-                existenteTmp = null;
-
-                window.jQuery('#modalCliente').modal('show');
+                resetModal();
+                modal('show');
             }
 
             function seleccionarCliente(c) {
-                state.cliente = {
-                    id: c.id,
-                    ci: c.ci,
-                    nombre: c.nombre
-                };
-
-                state.ci = c.ci;
-
                 $('ci').value = c.ci;
-
-                guardarEstado();
-                renderCliente();
-
-                window.jQuery('#modalCliente').modal('hide');
+                setCliente(c);
+                modal('hide');
             }
-            // Guardar nuevo cliente
+
             async function guardarCliente() {
                 const body = {
                     cedulaIdentidad: $('mCi').value.trim(),
@@ -763,129 +709,93 @@
                     apellidos: $('mApellidos').value.trim()
                 };
 
-                const av = $('modalAviso');
-                const btn = $('btnGuardarCliente');
-
                 if (!body.cedulaIdentidad || !body.nombres) {
-                    av.textContent = 'CI/NIT y nombres son obligatorios.';
-                    av.classList.remove('d-none');
+                    avisoModal('CI/NIT y nombres son obligatorios.');
                     return;
                 }
 
+                const btn = $('btnGuardarCliente');
                 if (btn.disabled) return;
                 btn.disabled = true;
-                av.classList.add('d-none');
-                $('btnUsarExistente').classList.add('d-none');
-                existenteTmp = null;
-
-                const token = document.querySelector(
-                    'input[name="__RequestVerificationToken"]'
-                );
+                resetModal();
 
                 try {
-                    const r = await fetch(URL_NUEVO_CLIENTE, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'RequestVerificationToken': token ? token.value : ''
-                        },
-                        body: JSON.stringify(body)
-                    });
-
+                    const r = await postJson(URL.nuevoCliente, body);
                     const d = await r.json().catch(() => null);
 
-                    if (r.ok && d && d.ok) {
-                        $('clienteInfo').innerHTML = '';
+                    if (r.ok && d?.ok) {
                         seleccionarCliente(d);
-                        return;
-                    }
-
-                    if (d) {
-                        av.textContent = d.mensaje || 'No se pudo registrar el cliente.';
-                        av.classList.remove('d-none');
+                    } else if (d) {
+                        avisoModal(d.mensaje || 'No se pudo registrar el cliente.');
 
                         if (d.existe) {
                             existenteTmp = d;
-                            $('btnUsarExistente').classList.remove('d-none');
+                            show($('btnUsarExistente'), true);
                         }
-                        return;
+                    } else {
+                        avisoModal(`No se pudo guardar el cliente (HTTP ${r.status}).`);
                     }
-
-                    av.textContent = `No se pudo guardar el cliente (HTTP ${r.status}).`;
-                    av.classList.remove('d-none');
                 } catch {
-                    av.textContent = 'No se pudo guardar el cliente.';
-                    av.classList.remove('d-none');
+                    avisoModal('No se pudo guardar el cliente.');
                 } finally {
                     btn.disabled = false;
                 }
             }
-            // Registrar la venta
+
+            $('btnNuevoCliente').addEventListener('click', abrirModal);
+            $('btnGuardarCliente').addEventListener('click', guardarCliente);
+            $('btnUsarExistente').addEventListener('click', () => existenteTmp && seleccionarCliente(existenteTmp));
+
+            // ---------- Pago ----------
+            // [id del campo, clave en el estado, evento]
+            [['metodo', 'metodo', 'change'], ['recibido', 'recibido', 'input'], ['obs', 'obs', 'input']]
+                .forEach(([id, key, evento]) => {
+                    $(id).addEventListener(evento, () => {
+                        state[key] = $(id).value;
+                        guardar();
+                        if (key !== 'obs') renderTotales();
+                    });
+                });
+
+            // ---------- Registrar / Cancelar ----------
             async function registrar() {
                 const t = totales();
 
-                if (!state.cliente) {
-                    aviso('Selecciona un cliente.', 'warning');
-                    return;
-                }
+                if (!state.cliente) return aviso('Selecciona un cliente.', 'warning');
+                if (!state.items.length) return aviso('Agrega productos a la venta.', 'warning');
 
-                if (!state.items.length) {
-                    aviso('Agrega productos a la venta.', 'warning');
-                    return;
-                }
-
+                const efectivo = state.metodo === 'Efectivo';
                 const rec = parseFloat(state.recibido);
 
-                if (state.metodo === 'Efectivo' &&
-                    (isNaN(rec) || rec < t.total)) {
-                    aviso('El monto recibido debe cubrir el total.', 'warning');
-                    return;
+                if (efectivo && (isNaN(rec) || rec < t.total)) {
+                    return aviso('El monto recibido debe cubrir el total.', 'warning');
                 }
 
                 const btn = $('btnRegistrar');
                 btn.disabled = true;
 
-                const token = document.querySelector(
-                    'input[name="__RequestVerificationToken"]'
-                );
-
                 try {
-                    const recibidoEnvio = state.metodo === 'Efectivo' ? rec : 0;
-
-                    const r = await fetch(
-                        URL_REGISTRAR + '?recibido=' + encodeURIComponent(recibidoEnvio),
+                    const r = await postJson(
+                        URL.registrar + '?recibido=' + encodeURIComponent(efectivo ? rec : 0),
                         {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'RequestVerificationToken': token ? token.value : ''
-                            },
-                            body: JSON.stringify({
-                                idCliente: state.cliente.id,
-                                metodoPago: state.metodo,
-                                observaciones: state.obs,
-                                ventaDetalle: state.items.map(i => ({
-                                    idProducto: i.id,
-                                    cantidad: i.cantidad
-                                }))
-                            })
+                            idCliente: state.cliente.id,
+                            metodoPago: state.metodo,
+                            observaciones: state.obs,
+                            ventaDetalle: state.items.map(i => ({ idProducto: i.id, cantidad: i.cantidad }))
                         }
                     );
 
                     if (!r.ok) throw new Error();
-
                     const d = await r.json();
 
                     if (d.ok) {
                         limpiarEstado();
-
-                        window.location.href = URL_DETALLE + '?id=' + d.id;
+                        window.location.href = URL.detalle + '?id=' + d.id;
                         return;
                     }
 
                     aviso(d.mensaje || 'No se pudo registrar la venta.');
                     refrescar();
-
                 } catch {
                     aviso('No se pudo registrar la venta. Intenta nuevamente.');
                 }
@@ -893,242 +803,38 @@
                 btn.disabled = false;
             }
 
-            // Cancelar la venta
             function cancelar() {
-                if (state.items.length &&
-                    !confirm('¿Deseas cancelar la venta y vaciar el carrito?')) {
-                    return;
-                }
+                if (state.items.length && !confirm('¿Deseas cancelar la venta y vaciar el carrito?')) return;
 
                 limpiarEstado();
-
-                $('ci').value = '';
-                $('obs').value = '';
-                $('recibido').value = '';
-                $('metodo').value = 'Efectivo';
-                $('q').value = '';
-
+                restaurarInputs();
                 renderCliente();
                 renderCarrito();
                 cargarProductos();
             }
 
-            // Eventos del carrito
-            $('carrito').addEventListener('click', e => {
-                const b = e.target.closest('button[data-act]');
-
-                if (!b) return;
-
-                const idx = Number(b.dataset.idx);
-                const i = state.items[idx];
-
-                if (!i) return;
-
-                if (b.dataset.act === 'mas') {
-                    if (i.cantidad >= i.stock) {
-                        aviso('Stock máximo alcanzado.', 'warning');
-                        return;
-                    }
-
-                    i.cantidad++;
-
-                } else if (b.dataset.act === 'menos') {
-                    if (i.cantidad > 1) {
-                        i.cantidad--;
-                    } else {
-                        state.items.splice(idx, 1);
-                    }
-
-                } else if (b.dataset.act === 'del') {
-                    state.items.splice(idx, 1);
-                }
-
-                guardarEstado();
-                renderCarrito();
-            });
-            $('carrito').addEventListener('focusout', e => {
-                const input = e.target.closest('input[data-act="set-cantidad"]');
-                if (!input) return;
-
-                const idx = Number(input.dataset.idx);
-                const item = state.items[idx];
-                if (!item) return;
-
-                let cantidad = parseInt(input.value, 10);
-
-                if (isNaN(cantidad) || cantidad < 1) {
-                    cantidad = 1;
-                }
-
-                if (cantidad > item.stock) {
-                    cantidad = item.stock;
-                    aviso(`Stock insuficiente. Disponible: ${item.stock}.`, 'warning');
-                }
-
-                item.cantidad = cantidad;
-                input.value = cantidad;
-
-                guardarEstado();
-                renderTotales();
-            });
-            $('carrito').addEventListener('keydown', e => {
-                const input = e.target.closest('input[data-act="set-cantidad"]');
-                if (!input) return;
-
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    input.blur();   
-                }
-            });
-            // Eventos de productos
-            let timerBusqueda;
-            $('productos').addEventListener('click', e => {
-                const b = e.target.closest('button[data-add]');
-
-                if (b) {
-                    agregar(JSON.parse(b.dataset.add));
-                }
-            });
-            $('q').addEventListener('input', () => {
-                clearTimeout(timerBusqueda);
-
-                timerBusqueda = setTimeout(() => {
-                    state.q = $('q').value;
-                    guardarEstado();
-                    cargarProductos();
-                }, 300);
-            });
-
-            $('btnLimpiarBusqueda').addEventListener('click', () => {
-                $('q').value = '';
-                state.q = '';
-
-                guardarEstado();
-                cargarProductos();
-            });
-
-            // Eventos de clientes
-            let timerCliente;
-            $('ci').addEventListener('input', () => {
-                state.ci = $('ci').value;
-                if (state.cliente && $('ci').value.trim() !== state.cliente.ci) {
-                    state.cliente = null;
-                    renderCliente();
-                }
-
-                guardarEstado();
-
-                clearTimeout(timerCliente);
-                timerCliente = setTimeout(() => {
-                    const ci = $('ci').value.trim();
-                    if (ci.length >= 4) {
-                        buscarCliente();
-                    }
-                }, 500);
-            });
-
-            $('btnNuevoCliente').addEventListener('click', abrirModal);
-            $('btnGuardarCliente').addEventListener('click', guardarCliente);
-
-            $('btnUsarExistente').addEventListener('click', () => {
-                if (existenteTmp) {
-                    seleccionarCliente(existenteTmp);
-                }
-            });
-
-            // Eventos de pago
-            $('metodo').addEventListener('change', () => {
-                state.metodo = $('metodo').value;
-
-                guardarEstado();
-                renderTotales();
-            });
-
-            $('recibido').addEventListener('input', () => {
-                state.recibido = $('recibido').value;
-
-                guardarEstado();
-                renderTotales();
-            });
-
-            $('obs').addEventListener('input', () => {
-                state.obs = $('obs').value;
-                guardarEstado();
-            });
-
-            // Registrar y cancelar
             $('btnRegistrar').addEventListener('click', registrar);
             $('btnCancelar').addEventListener('click', cancelar);
 
-            // Recuperar los datos al abrir la página
-            $('ci').value = state.ci || (state.cliente ? state.cliente.ci : '');
-            $('obs').value = state.obs;
-            $('metodo').value = state.metodo;
-            $('recibido').value = state.recibido;
-            $('q').value = state.q;
+            // ---------- Inicio ----------
+            function restaurarInputs() {
+                $('ci').value = state.ci || state.cliente?.ci || '';
+                $('obs').value = state.obs;
+                $('metodo').value = state.metodo;
+                $('recibido').value = state.recibido;
+                $('q').value = state.q;
+            }
 
+            restaurarInputs();
             renderCliente();
             renderCarrito();
             refrescar();
 
-            // Actualizar los productos al regresar a la página
-            window.addEventListener('pageshow', e => {
-                if (e.persisted) refrescar();
-            });
-
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) refrescar();
-            });
+            // Actualizar al volver a la página
+            window.addEventListener('pageshow', e => { if (e.persisted) refrescar(); });
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescar(); });
 
         })();
     </script>
-
-    <style>
-
-        .pv-header {
-            background: #4682b4;
-            color: white;
-            border-radius: .5rem;
-            padding: .9rem 1.25rem;
-        }
-
-        .pv-card {
-            transition: box-shadow .15s;
-        }
-
-            .pv-card:hover {
-                box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
-            }
-
-            .pv-card img {
-                height: 140px;
-                object-fit: cover;
-                background: #e9ecef;
-            }
-
-        .pv-productos {
-            max-height: 62vh;
-            overflow-y: auto;
-        }
-
-        .pv-cart {
-            max-height: 34vh;
-            overflow-y: auto;
-        }
-
-        .pv-qty {
-            display: inline-block;
-            width: 2rem;
-            text-align: center;
-        }
-
-        .pv-total {
-            background: #0a2a6b;
-            color: white;
-            border-radius: .5rem;
-            padding: .75rem 1rem;
-            font-size: 1.3rem;
-        }
-    </style>
 
 }

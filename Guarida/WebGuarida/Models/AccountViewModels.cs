@@ -4,14 +4,13 @@ namespace WebGuarida.Models
 {
     public class LoginViewModel
     {
-        [Required]
-        [Display(Name = "Usuario")]
+        [Required(ErrorMessage = "El usuario es obligatorio")]
         public string usuario { get; set; }
-        [Required]
-        [Display(Name = "Contraseña")]
+
+        [Required(ErrorMessage = "La contraseña es obligatoria")]
         [DataType(DataType.Password)]
         public string clave { get; set; }
-        [Display(Name = "Recordarme")]
+
         public bool recordarme { get; set; }
     }
 }

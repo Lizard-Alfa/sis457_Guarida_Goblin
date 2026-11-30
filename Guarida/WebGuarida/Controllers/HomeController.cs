@@ -55,6 +55,59 @@ namespace WebGuarida.Controllers
 
         // PRIVADO (requiere login)
         [Authorize]
-        public IActionResult Dashboard() => View();
+        public async Task<IActionResult> Dashboard()
+        {
+            var hoy = DateOnly.FromDateTime(DateTime.Today);
+            var primerDiaMes = new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+            // Módulos existentes
+            ViewData["TotalProductos"] = await _context.Producto.CountAsync(p => p.Estado == (int)Estado.Activo);
+            ViewData["TotalClientes"] = await _context.Cliente.CountAsync(c => c.Estado == (int)Estado.Activo);
+            ViewData["TotalEmpleados"] = await _context.Empleado.CountAsync(e => e.Estado == (int)Estado.Activo);
+            ViewData["StockBajo"] = await _context.Producto.CountAsync(p => p.Estado == (int)Estado.Activo && p.StockActual <= p.StockMinimo);
+
+            // Ventas del mes
+            var ventasMes = await _context.Venta
+                .Where(v => v.Estado == (int)Estado.Activo
+                         && v.FechaRegistro >= DateTime.Today.AddDays(-DateTime.Today.Day + 1))
+                .ToListAsync();
+
+            ViewData["VentasMes"] = ventasMes.Count;
+            ViewData["MontoVentasMes"] = ventasMes.Sum(v => v.Total).ToString("N2");
+
+            // Ventas de hoy
+            ViewData["VentasHoy"] = await _context.Venta
+                .CountAsync(v => v.Estado == (int)Estado.Activo
+                              && v.FechaRegistro.Date == DateTime.Today);
+
+            // Top 5 productos más vendidos (últimos 30 días)
+            var topProductos = await _context.VentaDetalle
+                .Where(vd => vd.Estado == (int)Estado.Activo
+                          && vd.IdVentaNavigation.FechaRegistro >= DateTime.Today.AddDays(-30))
+                .GroupBy(vd => vd.IdProducto)
+                .Select(g => new
+                {
+                    ProductoId = g.Key,
+                    Nombre = g.First().IdProductoNavigation.Nombre,
+                    Cantidad = g.Sum(vd => vd.Cantidad)
+                })
+                .OrderByDescending(x => x.Cantidad)
+                .Take(5)
+                .ToListAsync();
+
+            ViewBag.TopProductos = topProductos;
+
+            // Productos con stock bajo (lista)
+            var productosStockBajo = await _context.Producto
+                .Where(p => p.Estado == (int)Estado.Activo && p.StockActual <= p.StockMinimo)
+                .Select(p => new { p.Id, p.Nombre, p.StockActual, p.StockMinimo })
+                .OrderBy(p => p.StockActual)
+                .Take(5)
+                .ToListAsync();
+
+            ViewBag.ProductosStockBajo = productosStockBajo;
+
+            return View();
+        }
     }
 }
